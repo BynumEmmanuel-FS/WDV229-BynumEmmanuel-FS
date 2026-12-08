@@ -21,7 +21,7 @@ createRoot(document.getElementById("root")!).render(
     <BrowserRouter>
       <Routes>
         <Route element={<AppLayout />}>
-          <Route path={AppRoutes.HOME} element={<HomePage />} />
+          <Route path={AppRoutes.HOME} element={<DashboardPage />} />
           <Route path={AppRoutes.AUTH_LAYOUT} element={<AuthLayout />}>
             <Route path={AppRoutes.LOGIN} element={<AuthPage />} />
             <Route
