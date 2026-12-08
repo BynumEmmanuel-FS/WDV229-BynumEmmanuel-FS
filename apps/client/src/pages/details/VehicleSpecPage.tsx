@@ -8,6 +8,7 @@ type VehicleSpec = {
 };
 
 const ExampleSpecs: Array<VehicleSpec> = [
+  { title: "VIN", value: "-" },
   { title: "Year", value: 2009 },
   { title: "Make", value: "Subaru" },
   { title: "Model", value: "WRX" },
