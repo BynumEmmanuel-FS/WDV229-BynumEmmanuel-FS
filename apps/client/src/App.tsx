@@ -8,7 +8,7 @@ function App() {
   const [count, setCount] = useState(0);
 
   const runTest = async () => {
-    const res = await fetch("http://localhost:3000/");
+    const res = await fetch(`${import.meta.env.VITE_API_URL}/`);
     const data = await res.text();
     console.log(data);
   };

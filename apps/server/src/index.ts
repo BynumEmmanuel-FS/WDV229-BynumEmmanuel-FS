@@ -1,6 +1,7 @@
 import cors from "cors";
 import express from "express";
 import type { Express, Request, Response } from "express";
+import AuthRouter from "./routes/authenticate.ts";
 
 const app: Express = express();
 app.use(
@@ -8,12 +9,14 @@ app.use(
     origin: ["http://localhost:5173"],
   }),
 );
-const PORT: number = 3000;
+app.use(express.json());
 
-app.get("/", (req: Request, res: Response) => {
+app.get("/", (_, res: Response) => {
   res.send("Ping Pong");
 });
 
-app.listen(PORT, () => {
-  console.log(`Server Listening on Port ${PORT}...`);
+app.use(AuthRouter);
+
+app.listen(process.env.VITE_API_PORT, () => {
+  console.log(`Server Listening on at ${process.env.VITE_API_URL}...`);
 });

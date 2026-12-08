@@ -3,6 +3,14 @@
   "private": true,
   "version": "0.0.0",
   "type": "module",
+  "imports": {
+    "#assets/*": "./src/assets/*",
+    "#components/*": "./src/shadcn/components/*.tsx",
+    "#customs/*": "./src/components/*",
+    "#lib/*": "./src/shadcn/lib/*.ts",
+    "#hooks/*": "./src/shadcn/hooks/*",
+    "#utils/*": "./src/utils/*"
+  },
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
@@ -10,10 +18,30 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "@hookform/resolvers": "^7.0.12",
+    "@radix-ui/react-accordion": "^1.3.2",
+    "@radix-ui/react-avatar": "^1.3.2",
+    "@radix-ui/react-dialog": "^1.3.3",
+    "@radix-ui/react-dropdown-menu": "^2.2.2",
+    "@radix-ui/react-label": "^2.1.17",
+    "@radix-ui/react-navigation-menu": "^1.4.1",
+    "@radix-ui/react-separator": "^1.2.0",
+    "@radix-ui/react-slot": "^1.5.0",
+    "@radix-ui/react-tooltip": "^1.4.3",
+    "@repo/shared": "workspace:*",
+    "@tailwindcss/vite": "^4.3.5",
+    "axios": "^1.22.0",
+    "class-variance-authority": "^0.7.1",
+    "cn": "^0.5.2",
+    "lucide-react": "^1.87.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
+    "react-hook-form": "^7.92.0",
     "react-router": "^8.5.3",
-    "@repo/shared": "workspace:*"
+    "shadcn": "^4.24.0",
+    "tailwindcss": "^4.3.5",
+    "tw-animate-css": "^1.4.0",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
