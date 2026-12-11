@@ -12,18 +12,20 @@ export default function DetailsLayout() {
 
 function DetailSidebar() {
   return (
-    <Sidebar.Sidebar>
+    <div className="flex flex-col w-75 h-full bg-slate-200">
       <Sidebar.SidebarContent>
         <Sidebar.SidebarGroup>
           <Sidebar.SidebarGroupLabel>Garage Vehicles</Sidebar.SidebarGroupLabel>
-          <Sidebar.SidebarMenu>
-            <Sidebar.SidebarMenuItem>2026 Subaru WRX</Sidebar.SidebarMenuItem>
+          <Sidebar.SidebarMenu className="pl-2">
+            <Sidebar.SidebarMenuItem className="cursor-pointera">
+              2026 Subaru WRX
+            </Sidebar.SidebarMenuItem>
           </Sidebar.SidebarMenu>
         </Sidebar.SidebarGroup>
         <Sidebar.SidebarGroup>
           <Sidebar.SidebarGroupLabel>Details</Sidebar.SidebarGroupLabel>
           <Sidebar.SidebarGroupContent>
-            <Sidebar.SidebarMenu>
+            <Sidebar.SidebarMenu className="pl-2">
               <Sidebar.SidebarMenuItem>
                 Vehicle Specifications
               </Sidebar.SidebarMenuItem>
@@ -31,6 +33,6 @@ function DetailSidebar() {
           </Sidebar.SidebarGroupContent>
         </Sidebar.SidebarGroup>
       </Sidebar.SidebarContent>
-    </Sidebar.Sidebar>
+    </div>
   );
 }

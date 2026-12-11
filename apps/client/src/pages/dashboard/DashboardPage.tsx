@@ -5,7 +5,7 @@ export default function DashboardPage() {
   return (
     <section
       id="dashboard"
-      className="grid grid-cols-2 grid-rows-[fit-content_auto] justify-items-center items-start gap-2 p-4 size-full"
+      className="grid grid-cols-1 grid-rows-3 xl:grid-cols-2 xl:grid-rows-[fit-content_auto] justify-items-center items-start gap-2 p-4 size-full"
     >
       <GarageVehiclesTable />
       <VehicleMaintenanceTable />
@@ -32,7 +32,7 @@ function GarageVehiclesTable() {
   );
 
   return (
-    <div className="flex flex-col w-full h-fit col-span-2">
+    <div className="flex flex-col w-full h-fit xl:col-span-2">
       <h2 className="font-semibold text-lg">Garage Vehicles</h2>
       <Table.Table className={"col-span-2 border"}>
         <Table.TableHeader>
@@ -84,9 +84,9 @@ function VehicleMaintenanceTable() {
       <Table.Table className={"table col-span-2 border"}>
         <Table.TableHeader>
           <Table.TableRow>
-            <Table.TableHead className="1/8">Date</Table.TableHead>
-            <Table.TableHead className="2/8">VIN</Table.TableHead>
-            <Table.TableHead className="5/8">Maintenance</Table.TableHead>
+            <Table.TableHead className="w-1/8">Date</Table.TableHead>
+            <Table.TableHead className="w-2/8">VIN</Table.TableHead>
+            <Table.TableHead className="w-5/8">Maintenance</Table.TableHead>
           </Table.TableRow>
         </Table.TableHeader>
         <Table.TableBody>
@@ -124,8 +124,8 @@ function VehicleSafetyNoticeTable() {
       <Table.Table className={"table col-span-2 border"}>
         <Table.TableHeader>
           <Table.TableRow>
-            <Table.TableHead className="1/4">VIN</Table.TableHead>
-            <Table.TableHead className="3/4">Notice</Table.TableHead>
+            <Table.TableHead className="w-1/4">VIN</Table.TableHead>
+            <Table.TableHead className="w-3/4">Notice</Table.TableHead>
           </Table.TableRow>
         </Table.TableHeader>
         <Table.TableBody>

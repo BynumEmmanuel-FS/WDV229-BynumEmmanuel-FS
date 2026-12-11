@@ -20,16 +20,16 @@ export const VehicleSchema = z.object({
 });
 export type VehicleSchema = typeof VehicleSchema;
 
-export const VehicleSearchFormSchema = z
-  .object({
-    vin: VINSchema.optional().or(z.literal("").transform(() => undefined)),
-    year: z.literal(""),
-    make: z.literal(""),
-    model: z.literal(""),
-  })
-  .or(
-    z.object({
-      vin: z.literal(""),
+export const VehicleSearchFormSchema = z.xor([
+  z.object({
+    vin: VINSchema,
+    // year: z.literal(""),
+    // make: z.literal(""),
+    // model: z.literal(""),
+  }),
+  z
+    .object({
+      // vin: z.literal(""),
       year: VehicleYearSchema.optional().or(
         z.literal("").transform(() => undefined),
       ),
@@ -43,6 +43,11 @@ export const VehicleSearchFormSchema = z
         .nonempty()
         .optional()
         .or(z.literal("").transform(() => undefined)),
+    })
+    .refine(({ year, make, model }) => !year && !make && !model, {
+      error: "Must provide year, make, and/or model",
+      path: ["year", "make", "model"],
     }),
-  );
+]);
 export type VehicleSearchFormSchema = typeof VehicleSearchFormSchema;
+type input = z.infer<VehicleSearchFormSchema>;

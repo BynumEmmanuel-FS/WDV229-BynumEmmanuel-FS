@@ -1,11 +1,24 @@
 import * as z from "zod/v4";
 
+export const UsernameSchema = z
+  .string()
+  .regex(
+    /^[a-zA-Z][a-zA-Z0-9_]{4,15}$/,
+    "Must must start with letter and contain 5-15 characters",
+  );
+export type UsernameSchema = typeof UsernameSchema;
+
 export const UserAuthSchema = z.object({
   email: z.email("Invalid email format"),
-  username: z.string(),
+  username: UsernameSchema,
   password: z.string(),
 });
 export type UserAuthSchema = typeof UserAuthSchema;
+
+export const AuthCookieSchema = z.object({
+  email: z.email(),
+});
+export type AuthCookieSchema = typeof AuthCookieSchema;
 
 export const ProfileSchema = z.object({
   firstname: z
@@ -45,7 +58,7 @@ export const AuthRegistrationFormSchema = z
 export type AuthRegistrationFormSchema = typeof AuthRegistrationFormSchema;
 
 export const ChangeUsernameFormSchema = z.object({
-  username: z.string("Username must contain characters").nonempty(),
+  username: UsernameSchema,
 });
 export type ChangeUsernameFormSchema = typeof ChangeUsernameFormSchema;
 

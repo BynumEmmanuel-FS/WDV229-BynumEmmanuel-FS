@@ -4,4 +4,8 @@ import * as z from "zod/v4";
 
 const AuthDB = client.db("auth");
 
-export const Users = AuthDB.collection<z.infer<UserAuthSchema>>("users");
+const Users = AuthDB.collection<z.infer<UserAuthSchema>>("users");
+Users.createIndex({ username: 1 }, { unique: true });
+Users.createIndex({ email: 1 }, { unique: true });
+
+export { Users };

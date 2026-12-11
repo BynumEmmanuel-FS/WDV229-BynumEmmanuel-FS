@@ -2,12 +2,14 @@ import * as Accordian from "#components/ui/accordion";
 import { Button } from "#components/ui/button";
 import Form from "#customs/form/form.tsx";
 import { useFormHook } from "#customs/form/useFormHook.ts";
+import server from "#utils/axios.ts";
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
   ChangePasswordFormSchema,
   ChangeUsernameFormSchema,
   ProfileSchema,
 } from "@repo/shared/schemas/authentication";
+import { AxiosError } from "axios";
 
 export default function SettingsPage() {
   return (
@@ -38,7 +40,21 @@ function ChangeUsernameForm() {
   const form = useFormHook({
     resolver: zodResolver(ChangeUsernameFormSchema),
     onSubmit: async (data) => {
-      console.log(data);
+      try {
+        const resp = await server.put(
+          import.meta.env.VITE_USERNAME_SETTING_API_ROUTE,
+          data,
+        );
+        console.log(resp);
+      } catch (error: unknown) {
+        if (error instanceof AxiosError) {
+          console.log({
+            status: error.status,
+            message: error.message,
+            error: error,
+          });
+        }
+      }
     },
   });
 

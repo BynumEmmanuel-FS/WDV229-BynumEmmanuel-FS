@@ -8,8 +8,10 @@ import server from "#utils/axios.ts";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { AuthFormSchema } from "@repo/shared/schemas/authentication";
 import { useNavigate } from "react-router";
+import { useAppContext } from "../app-context";
 
 export default function AuthPage() {
+  const app = useAppContext();
   const navigate = useNavigate();
 
   const form = useFormHook({
@@ -19,13 +21,13 @@ export default function AuthPage() {
       password: "",
     },
     onSubmit: async (data) => {
-      console.log(data);
       try {
         const resp = await server.post(
           import.meta.env.VITE_AUTHENTICATION_API_ROUTE,
           data,
         );
-        console.log(resp.data);
+        app.setUser(resp.data);
+        navigate(AppRoutes.DASHBOARD);
       } catch (error: unknown) {
         console.error(error);
       }

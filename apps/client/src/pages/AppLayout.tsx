@@ -61,7 +61,7 @@ function AppBar() {
 }
 
 function NavMenu() {
-  const { user } = useAppContext();
+  const { user, logout } = useAppContext();
   const navigate = useNavigate();
 
   const [opened, setOpened] = useState<boolean>(false);
@@ -108,9 +108,11 @@ function NavMenu() {
         <Dropdown.DropdownMenuSeparator />
         <Dropdown.DropdownMenuGroup>
           <Dropdown.DropdownMenuItem
-            onClick={() => {
+            onClick={async () => {
               if (!user) {
                 navigate(AppRoutes.LOGIN);
+              } else {
+                await logout();
               }
             }}
           >

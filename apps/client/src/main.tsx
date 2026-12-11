@@ -10,7 +10,7 @@ import DetailsLayout from "./pages/details/DetailsLayout.tsx";
 import MaintSchedulerPage from "./pages/details/MaintSchedulerPage.tsx";
 import MaintServiceHistoryPage from "./pages/details/MaintServiceHistoryPage.tsx";
 import VehicleSpecPage from "./pages/details/VehicleSpecPage.tsx";
-import HomePage from "./pages/home/HomePage.tsx";
+// import HomePage from "./pages/home/HomePage.tsx";
 import SettingsPage from "./pages/settings/SettingsPage.tsx";
 import { AppRoutes } from "#utils/app-routes.ts";
 import SearchPage from "./pages/search/SearchPage.tsx";

@@ -25,6 +25,6 @@ export function useFormHook<
   onError,
   ...rest
 }: useFormHookParameters<TFieldValues, TContext, TTransformedValues>) {
-  const form = useForm(rest);
+  const form = useForm<TFieldValues, TContext, TTransformedValues>(rest);
   return { form, onSubmit, onError };
 }
