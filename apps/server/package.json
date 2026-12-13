@@ -13,6 +13,7 @@
   "type": "module",
   "dependencies": {
     "@repo/shared": "workspace:*.ts",
+    "axios": "^1.22.0",
     "bcrypt": "^6.0.0",
     "cookie-parser": "^1.4.7",
     "cors": "^2.8.6",

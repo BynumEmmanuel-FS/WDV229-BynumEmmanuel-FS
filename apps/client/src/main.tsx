@@ -11,10 +11,11 @@ import MaintSchedulerPage from "./pages/details/MaintSchedulerPage.tsx";
 import MaintServiceHistoryPage from "./pages/details/MaintServiceHistoryPage.tsx";
 import VehicleSpecPage from "./pages/details/VehicleSpecPage.tsx";
 // import HomePage from "./pages/home/HomePage.tsx";
-import SettingsPage from "./pages/settings/SettingsPage.tsx";
+import ProtectedRoute from "#customs/page/ProtectedRoute.tsx";
 import { AppRoutes } from "#utils/app-routes.ts";
-import SearchPage from "./pages/search/SearchPage.tsx";
 import DashboardPage from "./pages/dashboard/DashboardPage.tsx";
+import SearchPage from "./pages/search/SearchPage.tsx";
+import SettingsPage from "./pages/settings/SettingsPage.tsx";
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
@@ -29,10 +30,22 @@ createRoot(document.getElementById("root")!).render(
               element={<AuthRegistrationPage />}
             />
           </Route>
-          <Route path={AppRoutes.DASHBOARD} element={<DashboardPage />} />
-          <Route path={AppRoutes.SEARCH} element={<SearchPage />} />
-          <Route path={AppRoutes.SETTINGS} element={<SettingsPage />} />
-          <Route path={AppRoutes.DETAILS_LAYOUT} element={<DetailsLayout />}>
+          <Route
+            path={AppRoutes.DASHBOARD}
+            element={<ProtectedRoute render={<DashboardPage />} />}
+          />
+          <Route
+            path={AppRoutes.SEARCH}
+            element={<ProtectedRoute render={<SearchPage />} />}
+          />
+          <Route
+            path={AppRoutes.SETTINGS}
+            element={<ProtectedRoute render={<SettingsPage />} />}
+          />
+          <Route
+            path={AppRoutes.DETAILS_LAYOUT}
+            element={<ProtectedRoute render={<DetailsLayout />} />}
+          >
             <Route
               path={AppRoutes.VEHICLE_SPECS}
               element={<VehicleSpecPage />}

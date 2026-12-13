@@ -1,7 +1,12 @@
 import { Router } from "express";
 import { authenticate, getUser } from "../middleware/authenticate.ts";
-import { VehicleSearchFormSchema } from "@repo/shared/schemas/vehicles.ts";
+import {
+  VehicleSchema,
+  VehicleSearchFormSchema,
+} from "@repo/shared/schemas/vehicles.ts";
 import { parseErrors } from "@repo/shared/schemas/utils/error-parser.ts";
+import axios, { AxiosError } from "axios";
+import { normalizePropertyName } from "../../utils/normalize.ts";
 
 const router = Router();
 
@@ -22,11 +27,36 @@ router.post(
     }
     const search = parsedFormData.data;
 
-    if ("vin" in search) {
-      const response = await fetch(
-        `${process.env.NHTSA_URL}/vehicles/DecodeVin/${search.vin}`,
-      );
-      console.log(response);
+    try {
+      if ("vin" in search) {
+        const resp = await axios.get(
+          `${process.env.NHTSA_URL}/vehicles/DecodeVinExtended/${search.vin}?format=json`,
+        );
+        const data = Object.fromEntries(
+          Array.from<Record<string, string | number | undefined>>(
+            resp.data.Results,
+          ).map((variable, i) => [
+            normalizePropertyName(variable["Variable"]),
+            variable["Value"],
+          ]),
+        );
+        const parsed = await VehicleSchema.safeParseAsync({
+          ...data,
+          vin: search.vin,
+        });
+        if (!parsed.success) {
+          return res.status(400).send("Unable to get vehicle specifications");
+        }
+
+        return res.status(200).json([parsed.data]);
+      }
+    } catch (error: unknown) {
+      if (error instanceof AxiosError) {
+        console.error({ code: error.code, message: error.response?.data });
+      }
+      console.error(error);
     }
   },
 );
+
+export default router;
