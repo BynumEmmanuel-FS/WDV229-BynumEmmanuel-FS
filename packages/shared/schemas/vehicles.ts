@@ -25,31 +25,44 @@ type V = z.infer<VehicleSchema>;
 export const VehicleSearchFormSchema = z.union([
   z.object({
     vin: VINSchema,
-    // year: z.literal(""),
-    // make: z.literal(""),
-    // model: z.literal(""),
   }),
-  z
-    .object({
-      // vin: z.literal(""),
-      year: VehicleYearSchema.optional().or(
-        z.literal("").transform(() => undefined),
-      ),
-      make: z
-        .string()
-        .nonempty()
-        .optional()
-        .or(z.literal("").transform(() => undefined)),
-      model: z
-        .string()
-        .nonempty()
-        .optional()
-        .or(z.literal("").transform(() => undefined)),
-    })
-    .refine(({ year, make, model }) => !year && !make && !model, {
-      error: "Must provide year, make, and/or model",
-      path: ["year", "make", "model"],
-    }),
+  z.object({
+    year: VehicleYearSchema.transform((val) => String(val)),
+    make: z.string().nonempty(),
+    model: z.string().nonempty(),
+  }),
 ]);
 export type VehicleSearchFormSchema = typeof VehicleSearchFormSchema;
 type input = z.infer<VehicleSearchFormSchema>;
+
+export const CarsXESpecsResponseSchema = z.object({
+  attributes: z.record(
+    z.coerce.string(),
+    z.union([z.string(), z.array(z.string())]),
+  ),
+  equipment: z.record(
+    z.coerce.string(),
+    z.union([z.string(), z.array(z.string())]),
+  ),
+  colors: z.array(
+    z.object({
+      category: z.string(),
+      name: z.string(),
+    }),
+  ),
+});
+export type CarsXESpecsResponseSchema = typeof CarsXESpecsResponseSchema;
+
+export const CarsXEYearMakeModelResponseSchema = z.object({
+  trimOptions: z.array(
+    z.object({
+      year: z.number(),
+      make: z.string(),
+      model: z.string(),
+      trim: z.string(),
+      name: z.string(),
+    }),
+  ),
+});
+export type CarsXEYearMakeModelResponseSchema =
+  typeof CarsXEYearMakeModelResponseSchema;
