@@ -1,5 +1,8 @@
 import * as Table from "#components/ui/table";
 import { useState } from "react";
+import * as z from "zod/v4";
+import { VehicleRecordSchema } from "@repo/shared/schemas/vehicles/data";
+import { useAppContext } from "../app-context";
 
 export default function DashboardPage() {
   return (
@@ -14,20 +17,16 @@ export default function DashboardPage() {
   );
 }
 
-type VehicleTableData = Array<
-  Record<"vin" | "make" | "model" | "trim", string> & { year: number }
->;
-
 function GarageVehiclesTable() {
-  const [vehicles] = useState<VehicleTableData>([]);
+  const { vehicles } = useAppContext();
 
-  const VehicleRow = (vehicle: VehicleTableData[number]) => (
+  const VehicleRow = (vehicle: z.infer<VehicleRecordSchema>) => (
     <Table.TableRow className="border">
       <Table.TableCell>{vehicle.vin}</Table.TableCell>
-      <Table.TableCell>{vehicle.year}</Table.TableCell>
-      <Table.TableCell>{vehicle.make}</Table.TableCell>
-      <Table.TableCell>{vehicle.model}</Table.TableCell>
-      <Table.TableCell>{vehicle.trim}</Table.TableCell>
+      <Table.TableCell>{vehicle.attributes.year}</Table.TableCell>
+      <Table.TableCell>{vehicle.attributes.make}</Table.TableCell>
+      <Table.TableCell>{vehicle.attributes.model}</Table.TableCell>
+      <Table.TableCell>{vehicle.attributes.trim}</Table.TableCell>
     </Table.TableRow>
   );
 
@@ -35,13 +34,13 @@ function GarageVehiclesTable() {
     <div className="flex flex-col w-full h-fit xl:col-span-2">
       <h2 className="font-semibold text-lg">Garage Vehicles</h2>
       <Table.Table className={"col-span-2 border"}>
-        <Table.TableHeader>
+        <Table.TableHeader className="bg-slate-200 **:font-black">
           <Table.TableRow>
-            <Table.TableHead className="w-3/11">VIN</Table.TableHead>
-            <Table.TableHead className="w-1/11">Year</Table.TableHead>
-            <Table.TableHead className="w-2/11">Make</Table.TableHead>
-            <Table.TableHead className="w-2/11">Model</Table.TableHead>
-            <Table.TableHead className="w-3/11">Trim</Table.TableHead>
+            <Table.TableHead className="w-7/24">VIN</Table.TableHead>
+            <Table.TableHead className="w-2/24">Year</Table.TableHead>
+            <Table.TableHead className="w-4/24">Make</Table.TableHead>
+            <Table.TableHead className="w-4/24">Model</Table.TableHead>
+            <Table.TableHead className="w-7/24">Trim</Table.TableHead>
           </Table.TableRow>
         </Table.TableHeader>
         <Table.TableBody>

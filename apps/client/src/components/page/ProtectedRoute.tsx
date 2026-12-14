@@ -39,5 +39,5 @@ export default function ProtectedRoute({ render }: ProtectedRouteProperties) {
     };
   });
 
-  return <>{render};</>;
+  return <>{render}</>;
 }

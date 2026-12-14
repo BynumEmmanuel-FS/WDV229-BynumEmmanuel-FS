@@ -9,6 +9,7 @@ import {
   ChangeUsernameFormSchema,
   ProfileSchema,
 } from "@repo/shared/schemas/authentication";
+import { AddVehicleFormSchema } from "@repo/shared/schemas/vehicles/forms";
 import { AxiosError } from "axios";
 
 export default function SettingsPage() {
@@ -32,6 +33,7 @@ export default function SettingsPage() {
           <ChangeProfileForm />
         </Accordian.AccordionContent>
       </Accordian.AccordionItem>
+      <AddVehicleForm />
     </Accordian.Accordion>
   );
 }
@@ -139,5 +141,61 @@ function ChangeProfileForm() {
         className="col-span-7"
       />
     </Form>
+  );
+}
+
+function AddVehicleForm() {
+  const form = useFormHook({
+    resolver: zodResolver(AddVehicleFormSchema),
+    defaultValues: {
+      vin: "",
+    },
+    onSubmit: async (data, e) => {
+      try {
+        const resp = await server.post(
+          import.meta.env.VITE_VEHICLE_SETTING_API_ROUTE,
+          data,
+        );
+        console.log(resp.data);
+        e?.target.reset();
+      } catch (error: unknown) {
+        if (error instanceof AxiosError) {
+          console.log({
+            status: error.status,
+            message: error.message,
+            error: error.toJSON(),
+          });
+        }
+      }
+    },
+  });
+
+  return (
+    <SettingItem label="Add Vehicle" value="add-vehicle">
+      <Form
+        {...form}
+        className="flex justify-center items-end px-2 gap-2 w-full max-w-150"
+      >
+        <Form.Input id="vehicle-add" name="vin" label="VIN" className="w-2/3" />
+        <Button type="submit" className="w-1/3">
+          Submit
+        </Button>
+      </Form>
+    </SettingItem>
+  );
+}
+
+type SettingItemProperties = {
+  label: string;
+  value: string;
+  children: React.ReactNode;
+};
+
+function SettingItem({ label, value, children }: SettingItemProperties) {
+  return (
+    <Accordian.AccordionItem value={value} className="px-4">
+      <Accordian.AccordionTrigger>{label}</Accordian.AccordionTrigger>
+      <Accordian.AccordionContent>{children}</Accordian.AccordionContent>
+    </Accordian.AccordionItem>
   );
 }

@@ -1,41 +1,14 @@
-import { Label } from "#components/ui/label";
-import { Separator } from "#components/ui/separator";
-import { useState } from "react";
-
-type VehicleSpec = {
-  title: string;
-  value: string | number;
-};
-
-const ExampleSpecs: Array<VehicleSpec> = [
-  { title: "VIN", value: "-" },
-  { title: "Year", value: 2009 },
-  { title: "Make", value: "Subaru" },
-  { title: "Model", value: "WRX" },
-];
+import VehicleSpecTable from "#customs/tables/VehicleSpecTable.tsx";
+import { useAppContext } from "../app-context";
 
 export default function VehicleSpecPage() {
-  const [specs] = useState<Array<VehicleSpec>>([]);
+  const { vehicles, selectedVehicle } = useAppContext();
+
+  const vehicle = vehicles.find((val) => val.vin === selectedVehicle);
 
   return (
-    <section
-      id="vehicle-specs"
-      className="flex flex-col justify-start items-center w-full h-full"
-    >
-      {specs.map((spec) => (
-        <SpecRow {...spec} />
-      ))}
-      {specs.length === 0 && ExampleSpecs.map((spec) => <SpecRow {...spec} />)}
-    </section>
+    <>
+      {vehicle && <VehicleSpecTable vehicle={vehicle} className="max-h-full" />}
+    </>
   );
 }
-
-const SpecRow = ({ title, value }: VehicleSpec) => (
-  <>
-    <div className="grid grid-cols-[200px_auto] px-4 py-2 w-full justify-items-start items-center">
-      <Label>{title}</Label>
-      <p>{value}</p>
-    </div>
-    <Separator />
-  </>
-);

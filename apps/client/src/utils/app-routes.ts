@@ -12,4 +12,4 @@ export const AppRoutes = {
   MAINT_SCHEDULE: "/details/maint-schedule",
 } as const;
 
-export type AppRoutes = (typeof AppRoutes)[keyof typeof AppRoutes];
+export type AppRoute = (typeof AppRoutes)[keyof typeof AppRoutes];

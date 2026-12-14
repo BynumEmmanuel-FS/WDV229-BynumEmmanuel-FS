@@ -3,6 +3,7 @@ import express from "express";
 import cookieParser from "cookie-parser";
 import type { Express, Request, Response } from "express";
 import AuthRouter from "./routes/authenticate.ts";
+import SettingRouter from "./routes/settings.ts";
 import VehicleRouter from "./routes/vehicles.ts";
 
 const app: Express = express();
@@ -20,6 +21,7 @@ app.get("/", (_, res: Response) => {
 });
 
 app.use(AuthRouter);
+app.use(SettingRouter);
 app.use(VehicleRouter);
 
 app.listen(process.env.VITE_API_PORT, () => {

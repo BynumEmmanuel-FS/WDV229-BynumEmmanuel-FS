@@ -1,5 +1,5 @@
 import type { ProfileSchema } from "@repo/shared/schemas/authentication";
-import type { VehicleSchema } from "@repo/shared/schemas/vehicles";
+import type { VehicleRecordSchema } from "@repo/shared/schemas/vehicles/data";
 import { createContext, useContext } from "react";
 import * as z from "zod/v4";
 
@@ -9,10 +9,12 @@ export type AppContextValues = {
     React.SetStateAction<z.infer<ProfileSchema> | undefined>
   >;
   logout: () => Promise<void>;
-  vehicles: Array<z.infer<VehicleSchema>>;
+  vehicles: Array<z.infer<VehicleRecordSchema>>;
   setVehicles: React.Dispatch<
-    React.SetStateAction<Array<z.infer<VehicleSchema>>>
+    React.SetStateAction<Array<z.infer<VehicleRecordSchema>>>
   >;
+  selectedVehicle: string | null;
+  setSelectedVehicle: React.Dispatch<string | null>;
 };
 
 export const AppContext = createContext<AppContextValues | null>(null);

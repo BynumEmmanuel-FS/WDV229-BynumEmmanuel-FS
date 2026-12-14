@@ -3,14 +3,15 @@ import * as Card from "#components/ui/card";
 import * as Table from "#components/ui/table";
 import Form from "#customs/form/form.tsx";
 import { useFormHook } from "#customs/form/useFormHook.ts";
+import VehicleSpecTable from "#customs/tables/VehicleSpecTable.tsx";
 import server from "#utils/axios.ts";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { fromSpaghettiText } from "@repo/shared/normalize/spaghetti-text";
 import {
   CarsXESpecsResponseSchema,
   CarsXEYearMakeModelResponseSchema,
-  VehicleSearchFormSchema,
-} from "@repo/shared/schemas/vehicles";
+} from "@repo/shared/schemas/vehicles/carsxe";
+import type { VehicleRecordSchema } from "@repo/shared/schemas/vehicles/data";
+import { VehicleSearchFormSchema } from "@repo/shared/schemas/vehicles/forms";
 import { cn } from "cn";
 import { useState } from "react";
 import type z from "zod/v4";
@@ -19,8 +20,9 @@ export default function SearchPage() {
   const [vehicles, setVehicles] = useState<
     z.infer<CarsXEYearMakeModelResponseSchema>["trimOptions"] | null
   >(null);
-  const [vehicle, setVehicle] =
-    useState<z.infer<CarsXESpecsResponseSchema> | null>(null);
+  const [vehicle, setVehicle] = useState<z.infer<VehicleRecordSchema> | null>(
+    null,
+  );
 
   return (
     <div className={"flex flex-col items-center w-full h-full p-4 gap-4"}>
@@ -28,10 +30,16 @@ export default function SearchPage() {
         setVehicles={setVehicles}
         setVehicle={setVehicle}
       />
-      <Card.Card className="w-full h-full overflow-x-hidden overflow-y-auto">
-        {vehicle && <VehicleSpecTable vehicle={vehicle} />}
-        {vehicles && <VehicleTable vehicles={vehicles} />}
-      </Card.Card>
+      {vehicle && (
+        <Card.Card className="w-full h-full overflow-x-hidden overflow-y-auto">
+          <VehicleSpecTable vehicle={vehicle} />
+        </Card.Card>
+      )}
+      {vehicles && (
+        <Card.Card className="w-full h-full overflow-x-hidden overflow-y-auto">
+          <VehicleTable vehicles={vehicles} />
+        </Card.Card>
+      )}
     </div>
   );
 }
@@ -43,7 +51,7 @@ type VehicleSearchComponentProperties = {
     >
   >;
   setVehicle: React.Dispatch<
-    React.SetStateAction<z.infer<CarsXESpecsResponseSchema> | null>
+    React.SetStateAction<z.infer<VehicleRecordSchema> | null>
   >;
 };
 
@@ -67,7 +75,7 @@ function VehicleSearchComponent({
         if ("vin" in body) {
           const data = await CarsXESpecsResponseSchema.parseAsync(resp.data);
           setVehicles(null);
-          setVehicle(data);
+          setVehicle({ vin: body.vin, ...data });
         } else {
           const data = await CarsXEYearMakeModelResponseSchema.parseAsync(
             resp.data,
@@ -187,72 +195,6 @@ function VehicleSearchComponent({
     </Card.Card>
   );
 }
-
-type VehicleSpecTableProperties = {
-  vehicle: z.infer<CarsXESpecsResponseSchema>;
-};
-
-const VehicleSpecTable = ({ vehicle }: VehicleSpecTableProperties) => {
-  const SpecCatagoryTitle = ({ label }: { label: string }) => {
-    return (
-      <Table.TableRow className="bg-slate-100">
-        <Table.TableCell colSpan={7} className="font-bold">
-          {fromSpaghettiText(label)}
-        </Table.TableCell>
-      </Table.TableRow>
-    );
-  };
-
-  const SpecRow = ({
-    label,
-    value,
-  }: {
-    label: string;
-    value: string | Array<string>;
-  }) => {
-    return (
-      <Table.TableRow>
-        <Table.TableCell className="font-semibold">
-          {fromSpaghettiText(label)}
-        </Table.TableCell>
-        <Table.TableCell>
-          {Array.isArray(value) ? value.join(", ") : value}
-        </Table.TableCell>
-      </Table.TableRow>
-    );
-  };
-
-  return (
-    <Table.Table>
-      <Table.TableHeader>
-        <Table.TableRow className="bg-slate-200 **:font-black">
-          <Table.TableHead className="w-2/7 font-bold">
-            Specification
-          </Table.TableHead>
-          <Table.TableHead className="w-5/7 font-bold">Value</Table.TableHead>
-        </Table.TableRow>
-      </Table.TableHeader>
-      <Table.TableBody>
-        {Object.entries(vehicle).map(([category, record]) => (
-          <>
-            <SpecCatagoryTitle key={category} label={category} />
-            {Array.isArray(record)
-              ? record.map(({ category, name }) => (
-                  <SpecRow
-                    key={category + name}
-                    label={category}
-                    value={name}
-                  />
-                ))
-              : Object.entries(record).map(([label, value]) => (
-                  <SpecRow key={label + value} label={label} value={value} />
-                ))}
-          </>
-        ))}
-      </Table.TableBody>
-    </Table.Table>
-  );
-};
 
 type VehicleTableProperties = {
   vehicles: z.infer<CarsXEYearMakeModelResponseSchema>["trimOptions"];

@@ -27,7 +27,7 @@ export default function AuthPage() {
           data,
         );
         app.setUser(resp.data);
-        navigate(AppRoutes.DASHBOARD);
+        navigate(AppRoutes.HOME);
       } catch (error: unknown) {
         console.error(error);
       }

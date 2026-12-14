@@ -18,17 +18,14 @@ export function authenticate(req: Request, res: Response, next: NextFunction) {
   next();
 }
 
-export async function getUser(
-  req: Request,
-  res: Response,
-): Promise<string | undefined> {
+export async function getUser(req: Request, res: Response): Promise<string> {
   if ("user" in req) {
     const parsed = await AuthCookieSchema.safeParseAsync(req.user);
     if (parsed.success) return parsed.data.email;
 
     res.clearCookie(process.env.AUTH_COOKIE_KEY!);
-    res.status(401).send("User not authenticated");
   }
 
   res.status(401).send("User not authenticated");
+  throw new Error("User not authenticated");
 }
