@@ -42,11 +42,11 @@ Post your link here, so you have easy access to it.
 ### Milestone 2
 
 ⚙️ Overview - This week, I began developing MyGarage, a web application that allows vehicle owners to manage their vehicles, maintenance history, maintenance schedules, and safety notices. I organized the project as a monorepo with separate client and server applications and a shared directory for Zod schemas. I focused on building the React frontend using TypeScript and shadcn/ui. I created the Dashboard, User Settings, Vehicle Search, and Vehicle Specifications pages, along with authentication and registration pages.
-<br>
+
 🌵 Challenges - One of my main challenges was misunderstanding the expectations for the initial prototype. I originally created low-fidelity wireframes rather than a more developed prototype using my chosen design system. I have been addressing this by developing the application views using shadcn/ui components while maintaining the layouts I originally planned.
-<br>
+
 🏆 Accomplishments - I established a consistent application layout and developed the four required views. I also established a monorepo structure that allows the client and server to share validation schemas rather than maintain separate definitions.
-<br>
+
 🔮 Next Steps - My next priority is to make the application functional. I plan to develop the Express backend, integrate MongoDB for persistent data, implement authentication, and connect to the NHTSA APIs for vehicle information and safety data. I also plan to implement maintenance history and scheduling functionality and research whether maintenance intervals can be obtained from an external source.
 
 <br>
@@ -81,42 +81,110 @@ If you are having trouble, contact your instructor ASAP, you might need to be pa
 
 ### Milestone 3
 
-⚙️ Overview - Write overview here.
-<br>
-🌵 Challenges - Write challenges here.
-<br>
-🏆 Accomplishments - Write Accomplishments here.
-<br>
-🔮 Next Steps - Write your next steps here.
+⚙️ Overview - This week, I focused on implementing the functionality of MyGarage and connecting the frontend to the backend. I completed authentication and registration, implemented protected routes, integrated MongoDB Atlas for persistent data, and integrated the CarsXE API for vehicle searches and specifications.
+
+The Dashboard now displays the vehicles in a user's garage and their collective maintenance history. The Vehicle Search page allows users to search by VIN or by year, make, and model. I also implemented functionality for adding vehicles to a user's garage and changing their username through the Settings page. The Vehicle Details page displays specifications and maintenance history for a selected vehicle.
+
+🌵 Challenges - Time management continues to be one of my biggest challenges. Balancing work, school, family, and military obligations has limited the amount of time I can dedicate to development. Although I believe I made good progress this week, I was unable to complete every feature I originally intended to implement. There are also portions of the codebase that could benefit from better organization and more concise implementations.
+
+🏆 Accomplishments - One of my biggest accomplishments this week was maintaining runtime validation throughout most of the application. I developed shared Zod schemas for form inputs, API inputs, and API outputs, allowing me to maintain consistent data structures between the frontend and backend.
+
+I also developed a custom hook and a composite form component around React Hook Form to simplify form implementations while maintaining type safety and runtime validation. Although there are still areas where validation is missing or could be improved, I am satisfied with how extensively I was able to incorporate it throughout the application.
+
+🔮 Next Steps - During the final milestone, I plan to refactor portions of the codebase to improve its structure, readability, and maintainability. I also want to identify opportunities to make my code more concise without sacrificing functionality, type safety, or runtime validation. Additionally, I plan to implement maintenance scheduling, complete the remaining smaller features, and address gaps in runtime validation.
 
 <br>
 
 Please discuss the following:
 
-#### API
+#### API - [CarsXE API](https://carsxe.com)
 
-- Link to the API that is used in your code
-- Reason you chose the API
-- Where in your code did you use it?
+##### Reason I chose this API:
 
-#### 1st Library
+I chose CarsXE because it provides vehicle information that directly supports the functionality of MyGarage. Its API allows users to retrieve vehicle specifications using a VIN or search for vehicles and their available trims using a year, make, and model. This allows me to provide detailed vehicle information without having to independently maintain a database of vehicle specifications.
 
-- Link to the library
-- Link to library tutorial that you made already.
-- Reason you chose this library.
-- Where in your code is it used?
+##### Where and how it is used:
 
-#### 2nd Library
+The application utilizes the free tier of the CarsXE API. Requests to the API are handled through the Express backend using Axios. When a user searches by VIN, the application displays a page containing the vehicle's specifications. When a user searches by year, make, and model, the application displays a list of matching vehicles and their trims.
 
-- Link to the library
-- Reason you chose this library.
-- Where in your code is it used?
+##### Relevant files:
 
-#### Persistent Data
+- apps/server/src/routes/vehicles.ts
+- packages/shared/schemas/vehicles/carsxe.ts
+- apps/client/src/pages/search/SearchPage.tsx
+- apps/client/src/pages/details/VehicleSpecPage.tsx
 
-- Discuss if you have used MongoDB or Local Storage.
-- How was it used in your code?
-- Where in your code is it used?
+#### 1st Library - [Zod](https://zod.dev)
+
+Library Tutorial: I did not complete the Exercise 01 tutorial assignment.
+
+##### Reason I chose this library:
+
+I chose Zod because TypeScript provides static type checking but does not provide runtime validation. Since my application exchanges data between the frontend, backend, database, and an external API, I wanted to maintain consistent data structures and validate data at runtime.
+
+Zod also allows me to infer TypeScript types directly from schemas, reducing the need to maintain separate type definitions and validation logic.
+
+##### Where and how it is used:
+
+I established a shared package within the monorepo containing Zod schemas that are accessible to both the frontend and backend. These schemas are used to validate form inputs, API inputs, and API outputs. Sharing these schemas reduces the duplication of validation logic and helps maintain consistency throughout the application.
+
+On the frontend, I also integrated Zod with React Hook Form through a custom hook that provides type-safe form initialization, submission handling, and error handling based on the supplied schema.
+
+##### Relevant files and directories:
+
+- packages/shared/schemas/
+- packages/shared/schemas/utils/error-parser.ts
+- apps/client/src/components/form/useFormHook.ts
+
+#### 2nd Library - [React Hook Form](https://react-hook-form.com)
+
+##### Reason I chose this library:
+
+I chose React Hook Form to simplify form state management, validation, submission handling, and error handling. Its integration with Zod allows me to utilize the shared schemas while maintaining type safety throughout my form implementations.
+
+I also wanted to establish a consistent and reusable approach to developing forms rather than repeatedly implementing the same logic for each form.
+
+##### Where and how it is used:
+
+I developed two reusable abstractions around React Hook Form:
+
+- useFormHook - A custom hook that integrates Zod validation with React Hook Form's useForm hook while providing type-safe onSubmit and onError handlers based on the supplied schema.
+- Form - A composite component that utilizes React Hook Form's useFormContext hook to simplify form and input handling. This allows individual components to access the form context without requiring form-related properties to be passed explicitly to each component.
+
+These abstractions reduce repetitive code and provide a consistent approach to implementing forms throughout the application.
+
+##### Relevant files:
+
+- apps/client/src/components/form/useFormHook.ts
+- apps/client/src/components/form/form.tsx
+- apps/client/src/pages/authentication/AuthPage.tsx
+- apps/client/src/pages/authentication/register/AuthRegistrationPage.tsx
+- apps/client/src/pages/settings/SettingsPage.tsx
+- apps/client/src/pages/search/SearchPage.tsx
+
+#### Persistent Data - [MongoDB Atlas](https://www.mongodb.com/products/platform)
+
+##### Reason I chose this database:
+
+I chose MongoDB because its document-oriented data structure works well with the data structures used throughout my application. I also have previous experience working with MongoDB and its Node.js library. Using MongoDB Atlas allows me to utilize a remotely hosted database rather than requiring a locally installed database server.
+
+##### Where and how it is used:
+
+MongoDB Atlas is used to persist user accounts, garage vehicles, and maintenance records. Database operations are performed through the Express backend using the MongoDB Node.js library.
+During registration, user account information is stored in the database and later retrieved during authentication. Protected backend routes verify authentication before performing their respective operations.
+
+The Dashboard retrieves persistent data to display the user's garage vehicles and their collective maintenance history. The Vehicle Details page retrieves maintenance history associated with a selected vehicle. The Settings page also allows users to make persistent changes to their data by changing their username or adding a vehicle to their garage.
+
+##### Relevant files:
+
+- apps/server/src/database/index.ts
+- apps/server/src/database/app.ts
+- apps/server/src/database/auth.ts
+- apps/server/src/middleware/authenticate.ts
+- apps/server/src/routes/authenticate.ts
+- apps/server/src/routes/settings.ts
+- apps/server/src/routes/dashboard.ts
+- apps/server/src/routes/maintenance.ts
 
 <br>
 
