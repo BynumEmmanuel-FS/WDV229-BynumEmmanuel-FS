@@ -31,10 +31,10 @@ export default function MaintScheduleTable({
           </Table.TableRow>
         </Table.TableHeader>
         <Table.TableBody>
-          {history.map((vehicle) => (
+          {schedule.map((vehicle) => (
             <MaintenanceRow {...vehicle} />
           ))}
-          {history.length === 0 && (
+          {schedule.length === 0 && (
             <Table.TableRow>
               <Table.TableCell>""</Table.TableCell>
               <Table.TableCell>""</Table.TableCell>

@@ -91,11 +91,11 @@ function NavMenu() {
           >
             Maintenance History
           </Dropdown.DropdownMenuItem>
-          <Dropdown.DropdownMenuItem
+          {/* <Dropdown.DropdownMenuItem
             onClick={() => navigate(AppRoutes.MAINT_SCHEDULE)}
           >
             Maintenance Schedule
-          </Dropdown.DropdownMenuItem>
+          </Dropdown.DropdownMenuItem> */}
         </Dropdown.DropdownMenuGroup>
         <Dropdown.DropdownMenuSeparator />
         <Dropdown.DropdownMenuGroup>

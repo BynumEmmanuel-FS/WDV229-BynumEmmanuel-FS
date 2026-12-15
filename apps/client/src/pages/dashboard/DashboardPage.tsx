@@ -30,16 +30,12 @@ export default function DashboardPage() {
   }, []);
 
   return (
-    <section
-      id="dashboard"
-      className="grid grid-cols-1 grid-rows-3 xl:grid-cols-2 xl:grid-rows-[15rem_auto] justify-items-center items-start gap-2 p-4 size-full"
-    >
+    <section id="dashboard" className="flex flex-col size-full p-4 gap-4">
       <GarageVehiclesTable />
       <div className="flex flex-col w-full h-full">
         <h2 className="font-semibold text-lg">Maintenance History</h2>
         <MaintHistoryTable history={history} />
       </div>
-      <VehicleSafetyNoticeTable />
     </section>
   );
 }
@@ -58,7 +54,7 @@ function GarageVehiclesTable() {
   );
 
   return (
-    <div className="flex flex-col w-full h-full xl:col-span-2">
+    <div className="flex flex-col w-full h-60">
       <h2 className="font-semibold text-lg">Garage Vehicles</h2>
       <Card.Card className="w-full h-full shadow-lg overflow-auto">
         <Table.Table>
@@ -87,44 +83,6 @@ function GarageVehiclesTable() {
           </Table.TableBody>
         </Table.Table>
       </Card.Card>
-    </div>
-  );
-}
-
-type SafetyNoticeTableData = Array<Record<"vin" | "notice", string>>;
-
-function VehicleSafetyNoticeTable() {
-  const [notices] = useState<SafetyNoticeTableData>([]);
-
-  const SafetyNoticeRow = (notice: SafetyNoticeTableData[number]) => (
-    <Table.TableRow className="border w-full">
-      <Table.TableCell>{notice.vin}</Table.TableCell>
-      <Table.TableCell>{notice.notice}</Table.TableCell>
-    </Table.TableRow>
-  );
-
-  return (
-    <div className="flex flex-col w-full h-full">
-      <h2 className="font-semibold text-lg">Safety Notices</h2>
-      <Table.Table className={"table col-span-2 border"}>
-        <Table.TableHeader>
-          <Table.TableRow>
-            <Table.TableHead className="w-1/4">VIN</Table.TableHead>
-            <Table.TableHead className="w-3/4">Notice</Table.TableHead>
-          </Table.TableRow>
-        </Table.TableHeader>
-        <Table.TableBody>
-          {notices.map((vehicle) => (
-            <SafetyNoticeRow {...vehicle} />
-          ))}
-          {notices.length === 0 && (
-            <Table.TableRow>
-              <Table.TableCell>""</Table.TableCell>
-              <Table.TableCell>""</Table.TableCell>
-            </Table.TableRow>
-          )}
-        </Table.TableBody>
-      </Table.Table>
     </div>
   );
 }

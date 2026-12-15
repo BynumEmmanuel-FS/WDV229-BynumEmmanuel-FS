@@ -51,7 +51,7 @@ function DetailSidebar() {
   const routes: SidebarRoutes = [
     { route: AppRoutes.VEHICLE_SPECS, label: "Vehicle Specifications" },
     { route: AppRoutes.MAINT_SERVICE_HISTORY, label: "Maintenance History" },
-    { route: AppRoutes.MAINT_SCHEDULE, label: "Maintenance Schedule" },
+    // { route: AppRoutes.MAINT_SCHEDULE, label: "Maintenance Schedule" },
   ];
 
   return (
