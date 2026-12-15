@@ -44,7 +44,6 @@ router.post(process.env.VITE_VEHICLE_SEARCH_API_ROUTE!, async (req, res) => {
 
   const parsedFormData = await VehicleSearchFormSchema.safeParseAsync(req.body);
   if (!parsedFormData.success) {
-    console.error(parseErrors(parsedFormData.error));
     return res.status(422).json({
       errors: parseErrors(parsedFormData.error),
     });
@@ -71,7 +70,6 @@ router.post(process.env.VITE_VEHICLE_SEARCH_API_ROUTE!, async (req, res) => {
           allTrimOptions: 1,
         },
       });
-      console.log(resp.data);
       const data = await CarsXEYearMakeModelResponseSchema.parseAsync(
         resp.data,
       );

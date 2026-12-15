@@ -63,8 +63,6 @@ router.post(process.env.VITE_VEHICLE_SETTING_API_ROUTE!, async (req, res) => {
 router.put(
   process.env.VITE_USERNAME_SETTING_API_ROUTE!,
   async (req: Request, res: Response) => {
-    const user = req.get("user");
-    console.log(user);
     const email = await getUser(req, res);
 
     const parsedFormData = await ChangeUsernameFormSchema.safeParseAsync(

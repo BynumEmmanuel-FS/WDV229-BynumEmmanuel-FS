@@ -15,7 +15,6 @@ const router = Router();
 router.post(
   process.env.VITE_AUTHENTICATION_API_ROUTE!,
   async (req: Request, res: Response) => {
-    console.dir(req.body);
     const parsed = await AuthFormSchema.safeParseAsync(req.body);
     if (!parsed.success) {
       return res.status(406).json(parseErrors(parsed.error));
