@@ -1,30 +1,23 @@
 import { Field, FieldError, FieldLabel } from "#components/ui/field";
 import { Input } from "#components/ui/input";
+import { Textarea } from "#components/ui/textarea";
+import { cn } from "cn";
 import {
   Controller,
   type FieldValues,
   FormProvider,
-  type SubmitHandler,
-  type SubmitErrorHandler,
-  useForm,
   useFormContext,
 } from "react-hook-form";
+import type { useFormHookReturn } from "./useFormHook";
 
 export interface FormProperties<
   TFieldValues extends FieldValues = FieldValues,
   TContext = unknown,
   TTransformedValues = TFieldValues,
-> extends Omit<React.HTMLAttributes<HTMLFormElement>, "onSubmit" | "onError"> {
-  form: ReturnType<typeof useForm<TFieldValues, TContext, TTransformedValues>>;
-  onSubmit: SubmitHandler<TTransformedValues, unknown>;
-  onError?: SubmitErrorHandler<TFieldValues>;
-}
-
-export interface InputProperties extends React.InputHTMLAttributes<HTMLInputElement> {
-  name: string;
-  id: string;
-  label: string;
-}
+>
+  extends
+    Omit<React.HTMLAttributes<HTMLFormElement>, "onSubmit" | "onError">,
+    useFormHookReturn<TFieldValues, TContext, TTransformedValues> {}
 
 function FormComponent<
   TFieldValues extends FieldValues = FieldValues,
@@ -46,6 +39,12 @@ function FormComponent<
   );
 }
 
+export interface InputProperties extends React.InputHTMLAttributes<HTMLInputElement> {
+  name: string;
+  id: string;
+  label?: string;
+}
+
 function FormInput({ onChange, ...props }: InputProperties) {
   const { name, label, className, ...rest } = props;
   const form = useFormContext();
@@ -56,7 +55,7 @@ function FormInput({ onChange, ...props }: InputProperties) {
       control={form.control}
       render={({ field: { onChange: formOnChange, ...field }, fieldState }) => (
         <Field data-invalid={fieldState.invalid} className={className}>
-          <FieldLabel htmlFor={field.name}>{label}</FieldLabel>
+          {label && <FieldLabel htmlFor={field.name}>{label}</FieldLabel>}
           <Input
             {...rest}
             {...field}
@@ -74,8 +73,45 @@ function FormInput({ onChange, ...props }: InputProperties) {
   );
 }
 
+export interface TextAreaPropeties extends React.InputHTMLAttributes<HTMLTextAreaElement> {
+  name: string;
+  id: string;
+  label?: string;
+  resize?: boolean;
+}
+
+function FormTextArea({ onChange, resize, ...props }: TextAreaPropeties) {
+  const { name, label, className, ...rest } = props;
+  const form = useFormContext();
+
+  return (
+    <Controller
+      name={name}
+      control={form.control}
+      render={({ field: { onChange: formOnChange, ...field }, fieldState }) => (
+        <Field data-invalid={fieldState.invalid} className={className}>
+          {label && <FieldLabel htmlFor={field.name}>{label}</FieldLabel>}
+          <Textarea
+            {...rest}
+            {...field}
+            id={field.name}
+            aria-invalid={fieldState.invalid}
+            onChange={(e) => {
+              formOnChange(e);
+              if (onChange) onChange(e);
+            }}
+            className={cn(!resize && "resize-none", "min-h-4 h-full")}
+          />
+          {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
+        </Field>
+      )}
+    />
+  );
+}
+
 const Form = Object.assign(FormComponent, {
   Input: FormInput,
+  TextArea: FormTextArea,
 });
 
 export default Form;

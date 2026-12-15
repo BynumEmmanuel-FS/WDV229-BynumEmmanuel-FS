@@ -1,5 +1,6 @@
 import type { ProfileSchema } from "@repo/shared/schemas/authentication";
 import type { VehicleRecordSchema } from "@repo/shared/schemas/vehicles/data";
+import type { VehicleMaintenanceFormSchema } from "@repo/shared/schemas/vehicles/forms";
 import { createContext, useContext } from "react";
 import * as z from "zod/v4";
 
@@ -15,6 +16,8 @@ export type AppContextValues = {
   >;
   selectedVehicle: string | null;
   setSelectedVehicle: React.Dispatch<string | null>;
+  maintHistory: Array<z.infer<VehicleMaintenanceFormSchema>>;
+  setMaintHistory: React.Dispatch<Array<z.infer<VehicleMaintenanceFormSchema>>>;
 };
 
 export const AppContext = createContext<AppContextValues | null>(null);

@@ -7,8 +7,8 @@ import AuthLayout from "./pages/authentication/AuthLayout.tsx";
 import AuthPage from "./pages/authentication/AuthPage.tsx";
 import AuthRegistrationPage from "./pages/authentication/register/AuthRegistrationPage.tsx";
 import DetailsLayout from "./pages/details/DetailsLayout.tsx";
+import MaintHistoryPage from "./pages/details/MaintHistoryPage.tsx";
 import MaintSchedulerPage from "./pages/details/MaintSchedulerPage.tsx";
-import MaintServiceHistoryPage from "./pages/details/MaintServiceHistoryPage.tsx";
 import VehicleSpecPage from "./pages/details/VehicleSpecPage.tsx";
 // import HomePage from "./pages/home/HomePage.tsx";
 import ProtectedRoute from "#customs/page/ProtectedRoute.tsx";
@@ -52,7 +52,7 @@ createRoot(document.getElementById("root")!).render(
             />
             <Route
               path={AppRoutes.MAINT_SERVICE_HISTORY}
-              element={<MaintServiceHistoryPage />}
+              element={<MaintHistoryPage />}
             />
             <Route
               path={AppRoutes.MAINT_SCHEDULE}

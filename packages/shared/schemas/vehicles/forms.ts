@@ -27,3 +27,22 @@ export const VehicleSearchFormSchema = z.union([
   }),
 ]);
 export type VehicleSearchFormSchema = typeof VehicleSearchFormSchema;
+
+export const VehicleMaintenanceFormSchema = z.object({
+  vin: VINSchema,
+  date: z.coerce
+    .date()
+    .default(() => new Date())
+    .refine((date) => date.getUTCFullYear() >= 1900, {
+      error: "Maintenance cannot occur before 1900",
+      path: ["data"],
+    })
+    .refine((date) => Date.now() >= date.valueOf(), {
+      error: "Maintenance cannot occur in the future",
+      path: ["data"],
+    }),
+  mileage: z.coerce.number().nonnegative().optional(),
+  title: z.string().nonempty(),
+  desc: z.string().nonempty().optional(),
+});
+export type VehicleMaintenanceFormSchema = typeof VehicleMaintenanceFormSchema;

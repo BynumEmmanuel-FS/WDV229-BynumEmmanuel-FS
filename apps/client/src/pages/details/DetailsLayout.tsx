@@ -6,7 +6,7 @@ import { useAppContext, type AppContextValues } from "../app-context";
 
 export default function DetailsLayout() {
   return (
-    <div className="flex size-full">
+    <div className="flex size-full relative">
       <DetailSidebar />
       <Outlet />
     </div>
@@ -55,7 +55,7 @@ function DetailSidebar() {
   ];
 
   return (
-    <div className="flex flex-col w-75 min-w-75 max-h-full bg-slate-200">
+    <div className="sticky top-0 flex flex-col w-60 max-w-60 xl:w-75 xl:min-w-75 max-h-full bg-slate-200">
       <Sidebar.SidebarContent>
         <Sidebar.SidebarGroup className="p-0">
           <Sidebar.SidebarGroupLabel className="pl-4">

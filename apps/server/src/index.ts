@@ -1,8 +1,9 @@
-import cors from "cors";
-import express from "express";
 import cookieParser from "cookie-parser";
+import cors from "cors";
 import type { Express, Request, Response } from "express";
+import express from "express";
 import AuthRouter from "./routes/authenticate.ts";
+import MaintRouter from "./routes/maintenance.ts";
 import SettingRouter from "./routes/settings.ts";
 import VehicleRouter from "./routes/vehicles.ts";
 
@@ -21,6 +22,7 @@ app.get("/", (_, res: Response) => {
 });
 
 app.use(AuthRouter);
+app.use(MaintRouter);
 app.use(SettingRouter);
 app.use(VehicleRouter);
 

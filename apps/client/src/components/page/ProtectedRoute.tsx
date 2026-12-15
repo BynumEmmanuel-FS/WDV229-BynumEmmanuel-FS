@@ -24,11 +24,11 @@ export default function ProtectedRoute({ render }: ProtectedRouteProperties) {
           if (parsed.success) setUser(parsed.data);
           else {
             setUser(undefined);
-            navigate(AppRoutes.HOME);
+            navigate(AppRoutes.LOGIN);
           }
         } catch (error: unknown) {
           console.error(error);
-          navigate(AppRoutes.HOME);
+          navigate(AppRoutes.LOGIN);
         }
       },
       1000 * 60 * 5,

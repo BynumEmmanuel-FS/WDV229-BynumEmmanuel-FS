@@ -2,7 +2,7 @@ import { AppRoutes } from "#utils/app-routes.ts";
 import server from "#utils/axios.ts";
 import { ProfileSchema } from "@repo/shared/schemas/authentication";
 import { VehicleRecordSchema } from "@repo/shared/schemas/vehicles/data";
-import type { VINSchema } from "@repo/shared/schemas/vehicles/forms";
+import { VehicleMaintenanceFormSchema } from "@repo/shared/schemas/vehicles/forms";
 import { AxiosError } from "axios";
 import { useEffect, useState } from "react";
 import { useLocation, useNavigate } from "react-router";
@@ -20,6 +20,9 @@ export default function AppProvider({ children }: AppProviderProperties) {
   const [user, setUser] = useState<AppContextValues["user"]>();
   const [vehicles, setVehicles] = useState<AppContextValues["vehicles"]>([]);
   const [selectedVehicle, setSelectedVehicle] = useState<string | null>(null);
+  const [maintHistory, setMaintHistory] = useState<
+    Array<z.infer<VehicleMaintenanceFormSchema>>
+  >([]);
 
   useEffect(() => {
     const authenticate = async () => {
@@ -81,13 +84,6 @@ export default function AppProvider({ children }: AppProviderProperties) {
     }
   };
 
-  const addVehicle = async (data: z.input<VINSchema>) => {
-    try {
-      await server.post(import.meta.env.VITE_VEHICLE_SETTING_API_ROUTE, data);
-      const savedVehicles = server.get(import.meta.env.VITE_VEHICLE_API_ROUTE);
-    } catch (error: unknown) {}
-  };
-
   return (
     <AppContext.Provider
       value={{
@@ -98,6 +94,8 @@ export default function AppProvider({ children }: AppProviderProperties) {
         setVehicles,
         selectedVehicle,
         setSelectedVehicle,
+        maintHistory,
+        setMaintHistory,
       }}
     >
       {children}
