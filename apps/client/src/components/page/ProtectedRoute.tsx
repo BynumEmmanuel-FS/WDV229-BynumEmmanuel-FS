@@ -10,33 +10,38 @@ type ProtectedRouteProperties = {
 };
 
 export default function ProtectedRoute({ render }: ProtectedRouteProperties) {
-  const { setUser } = useAppContext();
+  const { user, setUser } = useAppContext();
   const navigate = useNavigate();
 
-  useEffect(() => {
-    const authenticate = setInterval(
-      async () => {
-        try {
-          const resp = await server.get(
-            import.meta.env.VITE_AUTHENTICATION_API_ROUTE,
-          );
-          const parsed = await ProfileSchema.safeParseAsync(resp.data);
-          if (parsed.success) setUser(parsed.data);
-          else {
-            setUser(undefined);
-            navigate(AppRoutes.LOGIN);
-          }
-        } catch (error: unknown) {
-          console.error(error);
-          navigate(AppRoutes.LOGIN);
-        }
-      },
-      1000 * 60 * 5,
-    );
+  const authenticate = async () => {
+    try {
+      const resp = await server.get(
+        import.meta.env.VITE_AUTHENTICATION_API_ROUTE,
+      );
+      const parsed = await ProfileSchema.safeParseAsync(resp.data);
+      if (parsed.success) setUser(parsed.data);
+      else {
+        setUser(undefined);
+        navigate(AppRoutes.LOGIN);
+      }
+    } catch {
+      setUser(undefined);
+      navigate(AppRoutes.LOGIN);
+    }
+  };
 
-    return () => {
-      clearInterval(authenticate);
-    };
+  useEffect(() => {
+    if (!user) authenticate();
+  });
+
+  useEffect(() => {
+    if (user) {
+      const checkAuth = setInterval(authenticate, 1000 * 60 * 5);
+
+      return () => {
+        clearInterval(checkAuth);
+      };
+    }
   });
 
   return <>{render}</>;

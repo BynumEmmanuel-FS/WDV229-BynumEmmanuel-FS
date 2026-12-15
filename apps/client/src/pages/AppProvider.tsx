@@ -33,8 +33,8 @@ export default function AppProvider({ children }: AppProviderProperties) {
         );
         const parsed = await ProfileSchema.parseAsync(resp.data);
         setUser(parsed);
-      } catch (error: unknown) {
-        console.dir(error);
+      } catch {
+        // pass
       }
     };
 
@@ -43,13 +43,17 @@ export default function AppProvider({ children }: AppProviderProperties) {
 
   useEffect(() => {
     const getGarage = async () => {
-      console.log("Getting garage...");
+      if (!user?.email) {
+        setVehicles([]);
+        return;
+      }
+
       try {
         const resp = await server.get(import.meta.env.VITE_VEHICLE_API_ROUTE);
         const parsed = await z.array(VehicleRecordSchema).parseAsync(resp.data);
         setVehicles(parsed);
-      } catch (error: unknown) {
-        console.dir(error);
+      } catch {
+        // pass
       }
     };
 
@@ -60,6 +64,8 @@ export default function AppProvider({ children }: AppProviderProperties) {
     const setSelection = () => {
       if (!selectedVehicle && vehicles[0]) {
         setSelectedVehicle(vehicles[0].vin ?? null);
+      } else if (vehicles.length === 0) {
+        setSelectedVehicle(null);
       }
     };
 
@@ -67,12 +73,19 @@ export default function AppProvider({ children }: AppProviderProperties) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [vehicles]);
 
+  useEffect(() => {
+    const setHistory = () => {
+      if (!selectedVehicle) {
+        setMaintHistory([]);
+      }
+    };
+
+    setHistory();
+  }, []);
+
   const logout = async () => {
     try {
-      const resp = await server.delete(
-        import.meta.env.VITE_AUTHENTICATION_API_ROUTE,
-      );
-      console.log(resp);
+      await server.delete(import.meta.env.VITE_AUTHENTICATION_API_ROUTE);
       setUser(undefined);
       if (location.pathname !== AppRoutes.HOME) {
         navigate(AppRoutes.HOME);
