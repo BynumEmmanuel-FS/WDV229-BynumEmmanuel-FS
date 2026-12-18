@@ -10,7 +10,7 @@ import VehicleRouter from "./routes/vehicles.ts";
 const app: Express = express();
 app.use(
   cors({
-    origin: ["http://localhost:5173"],
+    origin: /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/,
     credentials: true,
   }),
 );
