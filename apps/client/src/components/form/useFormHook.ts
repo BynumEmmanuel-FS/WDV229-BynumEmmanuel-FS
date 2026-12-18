@@ -15,13 +15,13 @@ export type useFormHookParameters<
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     event?: React.BaseSyntheticEvent<object, any, any> | undefined,
   ): void | Promise<void>;
-  onError<TFieldValues extends FieldValues>(
+  onError?: <TFieldValues extends FieldValues>(
     errors: FieldErrors<TFieldValues>,
     form: ReturnType<
       typeof useForm<TFieldValues, TContext, TTransformedValues>
     >,
     event?: React.BaseSyntheticEvent,
-  ): unknown | Promise<unknown>;
+  ) => unknown | Promise<unknown>;
 };
 
 export function useFormHook<
@@ -47,7 +47,7 @@ export function useFormHook<
     errors: FieldErrors<TFieldValues>,
     event?: React.BaseSyntheticEvent,
   ): unknown | Promise<unknown> {
-    return onError(errors, form, event);
+    return onError ? onError(errors, form, event) : undefined;
   }
 
   return { form, onSubmit: submitter, onError: errorHandler };
