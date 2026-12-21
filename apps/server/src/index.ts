@@ -1,19 +1,28 @@
+import cookieParser from "cookie-parser";
 import cors from "cors";
-import express from "express";
 import type { Express, Request, Response } from "express";
+import express from "express";
+import AuthRouter from "./routes/authentication.ts";
+import VehicleRouter from "./routes/vehicle.ts";
 
 const app: Express = express();
 app.use(
   cors({
-    origin: ["http://localhost:5173"],
+    origin: /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/,
+    allowedHeaders: "Content-Type,Authorization",
+    credentials: true,
   }),
 );
-const PORT: number = 3000;
+app.use(express.json());
+app.use(cookieParser());
 
-app.get("/", (req: Request, res: Response) => {
+app.get("/", (_, res: Response) => {
   res.send("Ping Pong");
 });
 
-app.listen(PORT, () => {
-  console.log(`Server Listening on Port ${PORT}...`);
+app.use(AuthRouter);
+app.use(VehicleRouter);
+
+app.listen(process.env.VITE_API_PORT, () => {
+  console.log(`Server Listening on at ${process.env.VITE_API_URL}...`);
 });
