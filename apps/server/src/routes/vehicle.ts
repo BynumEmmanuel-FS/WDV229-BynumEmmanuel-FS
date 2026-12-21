@@ -100,8 +100,6 @@ router.get(process.env.VITE_GARAGE_SPECS_ROUTE!, async (req, res) => {
       specs.push(...spec);
     }
 
-    console.dir({ vehicles, specs });
-
     return res
       .status(200)
       .json(await GetGarageSpecsRoute.output.parseAsync(specs));
@@ -209,14 +207,25 @@ router.route(process.env.VITE_VEHICLE_SEARCH_ROUTE!).post(async (req, res) => {
         },
       });
 
-      return res.status(200).json(
-        await SearchVehicleRoute.output.parseAsync({
-          attributes: resp.data["trimOptions"],
+      console.log(resp.data);
+      const parsed = resp.data.trimOptions.map(
+        (data: Record<"year" | "make" | "model" | "name", string>) => ({
+          attributes: {
+            year: data.year,
+            make: data.make,
+            model: data.model,
+            trim: data.name,
+          },
           record: {},
           equipment: {},
           colors: [],
         }),
       );
+      console.log(parsed);
+
+      return res
+        .status(200)
+        .json(await SearchVehicleRoute.output.parseAsync(parsed));
     }
   } catch (error: unknown) {
     if (error instanceof AxiosError) {

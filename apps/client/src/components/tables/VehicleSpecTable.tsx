@@ -1,11 +1,16 @@
 import * as Table from "#components/ui/table";
 import { fromSpaghettiText } from "@repo/shared/normalize/spaghetti-text";
-import type { SearchVehicleRoute } from "@repo/shared/schemas/vehicle/routes";
+import type {
+  GetGarageSpecsRoute,
+  SearchVehicleRoute,
+} from "@repo/shared/schemas/vehicle/routes";
 import * as z from "zod/v4";
 
 export type VehicleSpecTableProperties = {
   className?: string;
-  specs: z.infer<typeof SearchVehicleRoute.output>[number];
+  specs: z.infer<
+    typeof GetGarageSpecsRoute.output | typeof SearchVehicleRoute.output
+  >[number];
 };
 
 const VehicleSpecTable = ({ specs, ...rest }: VehicleSpecTableProperties) => {

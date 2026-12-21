@@ -1,14 +1,36 @@
 import { Button } from "#components/ui/button";
 import * as Empty from "#components/ui/empty";
 import { AppRoutes } from "#utils/app-routes.ts";
-import { Outlet, useNavigate, useParams } from "react-router";
+import { Outlet, useLocation, useNavigate, useParams } from "react-router";
 import { useGarageContext } from "../../context/garage/garage-context";
 import DetailSidebar from "./components/DetailSidebar";
+import { useEffect } from "react";
 
 export default function DetailsLayout() {
   const { garage } = useGarageContext();
   const { vin } = useParams();
+  const location = useLocation();
   const navigate = useNavigate();
+
+  useEffect(() => {
+    if (!vin) {
+      if (garage.length !== 0) {
+        navigate(location.pathname.replace(":vin", garage[0]));
+      } else {
+        navigate(AppRoutes.DETAILS_LAYOUT);
+      }
+    } else if (!garage.includes(vin)) {
+      if (garage.length !== 0) {
+        if (location.pathname.endsWith("specs")) {
+          navigate(AppRoutes.VEHICLE_SPECS.replace(":vin", garage[0]));
+        } else if (location.pathname.endsWith("maint")) {
+          navigate(AppRoutes.MAINT_SERVICE_HISTORY.replace(":vin", garage[0]));
+        }
+      } else {
+        navigate(AppRoutes.DETAILS_LAYOUT);
+      }
+    }
+  }, [location.pathname, vin]);
 
   if (!vin) navigate(AppRoutes.DETAILS_LAYOUT);
 

@@ -37,7 +37,7 @@ function AddMaintenanceForm() {
     onSubmit: async (data, form) => {
       try {
         const response = await server.post(
-          import.meta.env.VITE_MAINT_HISTORY_API_ROUTE,
+          import.meta.env.VITE_GARAGE_MAINT_ROUTE,
           data,
         );
         const { message, maintenance } =

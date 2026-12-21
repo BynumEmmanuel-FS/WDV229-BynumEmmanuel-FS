@@ -1,14 +1,14 @@
 import VehicleSpecTable from "#customs/tables/VehicleSpecTable.tsx";
-import { useAppContext } from "../app-context";
+import { useParams } from "react-router";
+import { useGarageContext } from "../../context/garage/garage-context";
 
 export default function VehicleSpecPage() {
-  const { vehicles, selectedVehicle } = useAppContext();
+  const garage = useGarageContext();
+  const { vin } = useParams();
 
-  const vehicle = vehicles.find((val) => val.vin === selectedVehicle);
+  const specs = garage.specs.filter((vehicle) => vehicle.vin === vin)[0];
 
   return (
-    <>
-      {vehicle && <VehicleSpecTable vehicle={vehicle} className="max-h-full" />}
-    </>
+    <>{specs && <VehicleSpecTable specs={specs} className="max-h-full" />}</>
   );
 }
