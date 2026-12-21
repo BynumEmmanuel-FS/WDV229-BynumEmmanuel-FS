@@ -185,7 +185,7 @@ const VehicleTable = ({ specs }: VehicleTableProperties) => {
       </Table.TableHeader>
       <Table.TableBody>
         {specs.map((spec) => (
-          <Table.TableRow>
+          <Table.TableRow key={spec.attributes.model + spec.attributes.trim}>
             <Table.TableCell>{spec.attributes.year}</Table.TableCell>
             <Table.TableCell>{spec.attributes.make}</Table.TableCell>
             <Table.TableCell>{spec.attributes.model}</Table.TableCell>
