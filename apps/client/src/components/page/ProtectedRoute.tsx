@@ -5,7 +5,7 @@ import { useEffect } from "react";
 import { useNavigate } from "react-router";
 import { toast } from "sonner";
 import { useAppContext } from "../../context/app/app-context";
-import { GetAuthRoute } from "@repo/shared/schemas/auth/form";
+import { GetAuthRoute } from "@repo/shared/schemas/auth/routes";
 
 type ProtectedRouteProperties = {
   render: React.ReactNode;

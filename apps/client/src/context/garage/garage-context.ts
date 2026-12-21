@@ -11,10 +11,8 @@ export interface GarageContextValues {
   setGarage: React.Dispatch<z.infer<typeof GetGarageRoute.output>>;
   specs: z.infer<typeof GetGarageSpecsRoute.output>;
   setSpecs: React.Dispatch<z.infer<typeof GetGarageSpecsRoute.output>>;
-  maintenance: Array<z.infer<z.infer<typeof GetGarageMaintRoute.output>>>;
-  setMaintenance: React.Dispatch<
-    Array<z.infer<typeof GetGarageMaintRoute.output>>
-  >;
+  maintenance: z.infer<typeof GetGarageMaintRoute.output>;
+  setMaintenance: React.Dispatch<z.infer<typeof GetGarageMaintRoute.output>>;
 }
 
 export const GarageContext = createContext<GarageContextValues | null>(null);
