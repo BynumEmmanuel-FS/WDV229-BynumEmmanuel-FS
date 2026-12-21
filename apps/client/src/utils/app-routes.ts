@@ -6,9 +6,9 @@ export const AppRoutes = {
   DASHBOARD: "/dashboard",
   SEARCH: "/search",
   SETTINGS: "/settings",
-  DETAILS_LAYOUT: "/details",
-  VEHICLE_SPECS: "/details/vehicle-specs",
-  MAINT_SERVICE_HISTORY: "/details/maint-service-history",
+  DETAILS_LAYOUT: "/details/:vin",
+  VEHICLE_SPECS: "/details/:vin/specs",
+  MAINT_SERVICE_HISTORY: "/details/:vin/maint",
   // MAINT_SCHEDULE: "/details/maint-schedule",
 } as const;
 
