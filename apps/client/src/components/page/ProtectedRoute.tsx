@@ -1,9 +1,11 @@
 import { AppRoutes } from "#utils/app-routes.ts";
 import server from "#utils/axios.ts";
-import { ProfileSchema } from "@repo/shared/schemas/authentication";
+import { AxiosError } from "axios";
 import { useEffect } from "react";
 import { useNavigate } from "react-router";
-import { useAppContext } from "../../pages/app-context";
+import { toast } from "sonner";
+import { useAppContext } from "../../context/app/app-context";
+import { GetAuthRoute } from "@repo/shared/schemas/auth/form";
 
 type ProtectedRouteProperties = {
   render: React.ReactNode;
@@ -13,36 +15,33 @@ export default function ProtectedRoute({ render }: ProtectedRouteProperties) {
   const { user, setUser } = useAppContext();
   const navigate = useNavigate();
 
-  const authenticate = async () => {
-    try {
-      const resp = await server.get(
-        import.meta.env.VITE_AUTHENTICATION_API_ROUTE,
-      );
-      const parsed = await ProfileSchema.safeParseAsync(resp.data);
-      if (parsed.success) setUser(parsed.data);
-      else {
-        setUser(undefined);
-        navigate(AppRoutes.LOGIN);
+  useEffect(() => {
+    const controller = new AbortController();
+
+    const authenticate = async () => {
+      try {
+        const response = await server.get(import.meta.env.VITE_AUTH_API_ROUTE, {
+          signal: controller.signal,
+        });
+        setUser(await GetAuthRoute.output.parseAsync(response.data));
+      } catch (error: unknown) {
+        if (error instanceof AxiosError) {
+          if (error.status === 401 && !!user) {
+            toast.error("Session Expired");
+            setUser(undefined);
+            navigate(AppRoutes.LOGIN);
+          }
+        }
       }
-    } catch {
-      setUser(undefined);
-      navigate(AppRoutes.LOGIN);
-    }
-  };
+    };
 
-  useEffect(() => {
     if (!user) authenticate();
-  });
 
-  useEffect(() => {
-    if (user) {
-      const checkAuth = setInterval(authenticate, 1000 * 60 * 5);
-
-      return () => {
-        clearInterval(checkAuth);
-      };
-    }
-  });
+    return () => {
+      controller.abort();
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   return <>{render}</>;
 }

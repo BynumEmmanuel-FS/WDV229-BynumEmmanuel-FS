@@ -1,35 +1,47 @@
 import { Button } from "#components/ui/button";
-import { CardContent, CardFooter } from "#components/ui/card";
-import { FieldGroup } from "#components/ui/field";
+import * as Card from "#components/ui/card";
+import * as Field from "#components/ui/field";
 import Form from "#customs/form/form.tsx";
-import { useFormHook } from "#customs/form/useFormHook.ts";
 import { AppRoutes } from "#utils/app-routes.ts";
 import server from "#utils/axios.ts";
-import { zodResolver } from "@hookform/resolvers/zod";
-import { AuthFormSchema } from "@repo/shared/schemas/authentication";
+import { useFormHook } from "#utils/useFormHook.ts";
+import { AuthRoute } from "@repo/shared/schemas/auth/routes";
+import { AxiosError } from "axios";
 import { useNavigate } from "react-router";
-import { useAppContext } from "../app-context";
+import { toast } from "sonner";
+import { useAppContext } from "../../context/app/app-context";
 
 export default function AuthPage() {
-  const app = useAppContext();
+  const { setUser } = useAppContext();
   const navigate = useNavigate();
 
   const form = useFormHook({
-    resolver: zodResolver(AuthFormSchema),
+    schema: AuthRoute.input!,
     defaultValues: {
       username: "",
       password: "",
     },
-    onSubmit: async (data) => {
+    onSubmit: async (data, form, e) => {
+      e?.preventDefault();
+
       try {
-        const resp = await server.post(
-          import.meta.env.VITE_AUTHENTICATION_API_ROUTE,
+        const response = await server.put(
+          import.meta.env.VITE_AUTH_ROUTE,
           data,
         );
-        app.setUser(resp.data);
-        navigate(AppRoutes.HOME);
+        if (response.status === 201) {
+          const { message, user } = await AuthRoute.output.parseAsync(
+            response.data,
+          );
+          setUser(user);
+          toast.success(message);
+          form.reset();
+          navigate(AppRoutes.DASHBOARD);
+        }
       } catch (error: unknown) {
-        console.error(error);
+        if (error instanceof AxiosError) {
+          if (error.response?.data) toast.error(error.response.data);
+        }
       }
     },
   });
@@ -41,13 +53,14 @@ export default function AuthPage() {
         "flex flex-col justify-center items-center w-full h-full p-4 lg:col-span-2 xl:col-span-1"
       }
     >
-      <CardContent className={"w-full"}>
-        <FieldGroup className={"w-full gap-2"}>
+      <Card.CardContent className={"w-full"}>
+        <Field.FieldGroup className={"w-full gap-2"}>
           <Form.Input
             name="username"
             id="auth-username"
             label="Username"
             autoComplete="username"
+            required
           />
           <Form.Input
             name="password"
@@ -55,6 +68,7 @@ export default function AuthPage() {
             label="Password"
             type="password"
             autoComplete="current-password"
+            required
           />
           <p>
             Forgot your password?{" "}
@@ -69,17 +83,18 @@ export default function AuthPage() {
               </Button>
             </span>
           </p>
-        </FieldGroup>
-      </CardContent>
-      <CardFooter className={"grid grid-cols-[1fr_2fr] gap-4 w-full"}>
+        </Field.FieldGroup>
+      </Card.CardContent>
+      <Card.CardFooter className={"grid grid-cols-[1fr_2fr] gap-4 w-full"}>
         <Button
+          type="button"
           variant={"secondary"}
           onClick={() => navigate(AppRoutes.REGISTER)}
         >
           Register
         </Button>
         <Button type={"submit"}>Sign In</Button>
-      </CardFooter>
+      </Card.CardFooter>
     </Form>
   );
 }

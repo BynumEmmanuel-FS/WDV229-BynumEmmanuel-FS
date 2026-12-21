@@ -6,42 +6,24 @@ import { VehicleRecordSchema } from "@repo/shared/schemas/vehicles/data";
 import { VehicleMaintenanceFormSchema } from "@repo/shared/schemas/vehicles/forms";
 import { useEffect, useState } from "react";
 import * as z from "zod/v4";
-import { useAppContext } from "../app-context";
+import { useGarageContext } from "../../context/garage/garage-context";
 
 export default function DashboardPage() {
-  const [history, setHistory] = useState<
-    Array<z.infer<VehicleMaintenanceFormSchema>>
-  >([]);
-
-  useEffect(() => {
-    const getHistory = async () => {
-      try {
-        const resp = await server.get(
-          import.meta.env.VITE_MAINT_HISTORY_API_ROUTE,
-        );
-        console.log(resp.data);
-        setHistory(resp.data ?? []);
-      } catch (error: unknown) {
-        console.error(error);
-      }
-    };
-
-    getHistory();
-  }, []);
+  const { maintenance } = useGarageContext();
 
   return (
     <section id="dashboard" className="flex flex-col size-full p-4 gap-4">
       <GarageVehiclesTable />
       <div className="flex flex-col w-full h-full">
         <h2 className="font-semibold text-lg">Maintenance History</h2>
-        <MaintHistoryTable history={history} />
+        <MaintHistoryTable history={maintenance} />
       </div>
     </section>
   );
 }
 
 function GarageVehiclesTable() {
-  const { vehicles } = useAppContext();
+  const { vehicles } = useGarageContext();
 
   const VehicleRow = (vehicle: z.infer<VehicleRecordSchema>) => (
     <Table.TableRow className="border">

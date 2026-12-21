@@ -1,36 +1,43 @@
-import { Button } from "#components/ui/button";
-import { CardContent, CardFooter } from "#components/ui/card";
-import { FieldGroup, FieldSeparator, FieldSet } from "#components/ui/field";
 import Form from "#customs/form/form.tsx";
-import { useFormHook } from "#customs/form/useFormHook.ts";
+import * as Card from "#components/ui/card";
+import * as Field from "#components/ui/field";
 import { AppRoutes } from "#utils/app-routes.ts";
 import server from "#utils/axios.ts";
-import { zodResolver } from "@hookform/resolvers/zod";
-import { AuthRegistrationFormSchema } from "@repo/shared/schemas/authentication";
+import { useFormHook } from "#utils/useFormHook.ts";
+import { RegisterRoute } from "@repo/shared/schemas/auth/routes";
+import { AxiosError } from "axios";
 import { useNavigate } from "react-router";
+import { toast } from "sonner";
+import { Button } from "#components/ui/button";
 
-export default function AuthRegistrationPage() {
+export default function RegisterPage() {
   const navigate = useNavigate();
 
   const form = useFormHook({
-    resolver: zodResolver(AuthRegistrationFormSchema),
+    schema: RegisterRoute.input,
     defaultValues: {
       firstname: "",
       lastname: "",
+      phone: "",
       email: "",
       username: "",
       password: "",
       confirmPassword: "",
     },
-    onSubmit: async (data) => {
+    onSubmit: async (data, form) => {
       try {
-        const resp = await server.post(
-          import.meta.env.VITE_AUTH_REGISTRATION_API_ROUTE,
+        const response = await server.post(
+          import.meta.env.VITE_AUTH_ROUTE,
           data,
         );
-        console.log(resp);
+        const message = await RegisterRoute.output.parseAsync(response.data);
+        toast.success(message);
+        form.reset();
+        navigate(AppRoutes.LOGIN);
       } catch (error: unknown) {
-        console.error(error);
+        if (error instanceof AxiosError) {
+          if (error.response?.data) toast.error(error.response.data);
+        }
       }
     },
   });
@@ -42,9 +49,9 @@ export default function AuthRegistrationPage() {
         "flex flex-col justify-center items-center w-full h-full p-4 lg:col-span-2 xl:col-span-1"
       }
     >
-      <CardContent className={"w-full"}>
-        <FieldGroup className={"w-full gap-2"}>
-          <FieldSet
+      <Card.CardContent className={"w-full"}>
+        <Field.FieldGroup className={"w-full gap-2"}>
+          <Field.FieldSet
             className={
               "grid grid-cols-4 grid-rows-[repeat(fit-content, 2)] gap-2"
             }
@@ -79,9 +86,9 @@ export default function AuthRegistrationPage() {
               required
               className={"col-span-3"}
             />
-          </FieldSet>
-          <FieldSeparator />
-          <FieldSet className={"grid grid-cols-3 gap-2"}>
+          </Field.FieldSet>
+          <Field.FieldSeparator />
+          <Field.FieldSet className={"grid grid-cols-3 gap-2"}>
             <Form.Input
               id="register-username"
               name="username"
@@ -105,15 +112,15 @@ export default function AuthRegistrationPage() {
               autoComplete={"new-password"}
               required
             />
-          </FieldSet>
-        </FieldGroup>
-      </CardContent>
-      <CardFooter className={"grid grid-cols-[1fr_2fr] gap-4 w-full"}>
+          </Field.FieldSet>
+        </Field.FieldGroup>
+      </Card.CardContent>
+      <Card.CardFooter className={"grid grid-cols-[1fr_2fr] gap-4 w-full"}>
         <Button variant={"secondary"} onClick={() => navigate(AppRoutes.LOGIN)}>
           Sign In
         </Button>
         <Button type={"submit"}>Register</Button>
-      </CardFooter>
+      </Card.CardFooter>
     </Form>
   );
 }

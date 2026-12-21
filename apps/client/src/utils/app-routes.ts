@@ -2,7 +2,7 @@ export const AppRoutes = {
   HOME: "/",
   AUTH_LAYOUT: "/authenticate",
   LOGIN: "/authenticate",
-  REGISTER: "/authenticate/register",
+  REGISTER: "/register",
   DASHBOARD: "/dashboard",
   SEARCH: "/search",
   SETTINGS: "/settings",

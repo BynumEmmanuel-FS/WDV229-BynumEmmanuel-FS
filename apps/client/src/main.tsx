@@ -3,9 +3,8 @@ import { createRoot } from "react-dom/client";
 import { BrowserRouter, Route, Routes } from "react-router";
 import "./index.css";
 import AppLayout from "./pages/AppLayout.tsx";
-import AuthLayout from "./pages/authentication/AuthLayout.tsx";
-import AuthPage from "./pages/authentication/AuthPage.tsx";
-import AuthRegistrationPage from "./pages/authentication/register/AuthRegistrationPage.tsx";
+import AuthLayout from "./pages/auth/AuthLayout.tsx";
+import AuthPage from "./pages/auth/AuthPage.tsx";
 import DetailsLayout from "./pages/details/DetailsLayout.tsx";
 import MaintHistoryPage from "./pages/details/MaintHistoryPage.tsx";
 // import MaintSchedulerPage from "./pages/details/MaintSchedulerPage.tsx";
@@ -13,6 +12,7 @@ import VehicleSpecPage from "./pages/details/VehicleSpecPage.tsx";
 // import HomePage from "./pages/home/HomePage.tsx";
 import ProtectedRoute from "#customs/page/ProtectedRoute.tsx";
 import { AppRoutes } from "#utils/app-routes.ts";
+import RegisterPage from "./pages/auth/RegisterPage.tsx";
 import DashboardPage from "./pages/dashboard/DashboardPage.tsx";
 import SearchPage from "./pages/search/SearchPage.tsx";
 import SettingsPage from "./pages/settings/SettingsPage.tsx";
@@ -23,12 +23,9 @@ createRoot(document.getElementById("root")!).render(
       <Routes>
         <Route element={<AppLayout />}>
           <Route path={AppRoutes.HOME} element={<DashboardPage />} />
-          <Route path={AppRoutes.AUTH_LAYOUT} element={<AuthLayout />}>
+          <Route element={<AuthLayout />}>
             <Route path={AppRoutes.LOGIN} element={<AuthPage />} />
-            <Route
-              path={AppRoutes.REGISTER}
-              element={<AuthRegistrationPage />}
-            />
+            <Route path={AppRoutes.REGISTER} element={<RegisterPage />} />
           </Route>
           <Route
             path={AppRoutes.DASHBOARD}

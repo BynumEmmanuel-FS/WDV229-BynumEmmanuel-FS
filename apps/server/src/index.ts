@@ -2,7 +2,7 @@ import cookieParser from "cookie-parser";
 import cors from "cors";
 import type { Express, Request, Response } from "express";
 import express from "express";
-import AuthRouter from "./routes/authenticate.ts";
+import AuthRouter from "./routes/authentication.ts";
 import MaintRouter from "./routes/maintenance.ts";
 import SettingRouter from "./routes/settings.ts";
 import VehicleRouter from "./routes/vehicles.ts";
@@ -10,7 +10,8 @@ import VehicleRouter from "./routes/vehicles.ts";
 const app: Express = express();
 app.use(
   cors({
-    origin: ["http://localhost:5173"],
+    origin: /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/,
+    allowedHeaders: "Content-Type,Authorization",
     credentials: true,
   }),
 );

@@ -1,30 +1,35 @@
 import * as Avatar from "#components/ui/avatar";
 import * as Card from "#components/ui/card";
 import * as Dropdown from "#components/ui/dropdown-menu";
+import { Toaster } from "#components/ui/sonner";
 import { AppRoutes } from "#utils/app-routes.ts";
 import { Menu, MenuSquare } from "lucide-react";
 import { useState } from "react";
 import { Outlet, useNavigate } from "react-router";
-import { useAppContext } from "./app-context";
-import AppProvider from "./AppProvider";
+import GarageProvider from "../context/garage/GarageProvider";
+import { useAppContext } from "../context/app/app-context";
+import AppProvider from "../context/app/AppProvider";
 
 export default function AppLayout() {
   return (
     <AppProvider>
-      <div
-        className={
-          "relative w-dvw h-dvh grid grid-rows-[4rem_auto] gap-4 p-4 bg-black-400 bg-[url(#assets/app-background.jpeg)] bg-blend-multiply"
-        }
-      >
-        <AppBar />
-        <Card.Card
+      <GarageProvider>
+        <div
           className={
-            "flex w-full h-full overflow-x-hidden overflow-y-auto shadow-lg"
+            "relative w-dvw h-dvh grid grid-rows-[4rem_auto] gap-4 p-4 bg-black-400 bg-[url(#assets/app-background.jpeg)] bg-blend-multiply"
           }
         >
-          <Outlet />
-        </Card.Card>
-      </div>
+          <AppBar />
+          <Card.Card
+            className={
+              "flex w-full h-full overflow-x-hidden overflow-y-auto shadow-lg"
+            }
+          >
+            <Outlet />
+          </Card.Card>
+        </div>
+        <Toaster richColors position="top-right" />
+      </GarageProvider>
     </AppProvider>
   );
 }

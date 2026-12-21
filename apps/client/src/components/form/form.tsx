@@ -1,4 +1,9 @@
-import { Field, FieldError, FieldLabel } from "#components/ui/field";
+import {
+  Field,
+  FieldError,
+  FieldLabel,
+  FieldDescription,
+} from "#components/ui/field";
 import { Input } from "#components/ui/input";
 import { Textarea } from "#components/ui/textarea";
 import { cn } from "cn";
@@ -43,10 +48,11 @@ export interface InputProperties extends React.InputHTMLAttributes<HTMLInputElem
   name: string;
   id: string;
   label?: string;
+  desc?: string;
 }
 
-function FormInput({ onChange, ...props }: InputProperties) {
-  const { name, label, className, ...rest } = props;
+function FormInput({ ...props }: InputProperties) {
+  const { onChange, name, label, desc, className, ...rest } = props;
   const form = useFormContext();
 
   return (
@@ -66,6 +72,9 @@ function FormInput({ onChange, ...props }: InputProperties) {
               if (onChange) onChange(e);
             }}
           />
+          {desc && (
+            <FieldDescription className="text-xs">{desc}</FieldDescription>
+          )}
           {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
         </Field>
       )}
