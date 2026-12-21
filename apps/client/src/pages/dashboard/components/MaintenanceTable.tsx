@@ -40,7 +40,9 @@ export default function MaintenanceTable({
           maintenance.length !== 0 && "overflow-auto",
         )}
       >
-        <Table.Table className="w-full h-full">
+        <Table.Table
+          className={cn("w-full", maintenance.length === 0 && "h-full")}
+        >
           <Table.TableHeader className="bg-slate-200 **:font-black">
             <Table.TableRow>
               <Table.TableHead className="w-2/16">Date</Table.TableHead>
@@ -84,8 +86,8 @@ export default function MaintenanceTable({
                 </Table.TableCell>
               </Table.TableRow>
             ) : (
-              maintenance.map((record) => (
-                <Table.TableRow>
+              maintenance.map((record, i) => (
+                <Table.TableRow key={`${record.vin}-${i}`}>
                   <Table.TableCell>
                     {new Date(record.date).toLocaleDateString()}
                   </Table.TableCell>

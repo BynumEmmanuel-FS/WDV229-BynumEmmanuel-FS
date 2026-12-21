@@ -10,6 +10,8 @@ export default function DetailsLayout() {
   const { vin } = useParams();
   const navigate = useNavigate();
 
+  if (!vin) navigate(AppRoutes.DETAILS_LAYOUT);
+
   return (
     <div className="flex size-full relative">
       <DetailSidebar />

@@ -28,7 +28,7 @@ export default function AppLayout() {
             <Outlet />
           </Card.Card>
         </div>
-        <Toaster richColors position="top-right" />
+        <Toaster richColors position="top-right" closeButton />
       </GarageProvider>
     </AppProvider>
   );

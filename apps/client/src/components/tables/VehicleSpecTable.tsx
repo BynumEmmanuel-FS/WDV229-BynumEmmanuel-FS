@@ -1,14 +1,14 @@
 import * as Table from "#components/ui/table";
 import { fromSpaghettiText } from "@repo/shared/normalize/spaghetti-text";
-import type { VehicleRecordSchema } from "@repo/shared/schemas/vehicles/data";
+import type { SearchVehicleRoute } from "@repo/shared/schemas/vehicle/routes";
 import * as z from "zod/v4";
 
 export type VehicleSpecTableProperties = {
   className?: string;
-  vehicle: z.infer<VehicleRecordSchema>;
+  specs: z.infer<typeof SearchVehicleRoute.output>[number];
 };
 
-const VehicleSpecTable = ({ vehicle, ...rest }: VehicleSpecTableProperties) => {
+const VehicleSpecTable = ({ specs, ...rest }: VehicleSpecTableProperties) => {
   const SpecCatagoryTitle = ({ label }: { label: string }) => {
     return (
       <Table.TableRow className="bg-slate-100">
@@ -49,7 +49,7 @@ const VehicleSpecTable = ({ vehicle, ...rest }: VehicleSpecTableProperties) => {
         </Table.TableRow>
       </Table.TableHeader>
       <Table.TableBody>
-        {Object.entries(vehicle).map(([category, record]) => (
+        {Object.entries(specs).map(([category, record]) => (
           <>
             <SpecCatagoryTitle key={category} label={category} />
             {typeof record === "string" ? (

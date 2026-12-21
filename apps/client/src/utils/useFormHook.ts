@@ -3,7 +3,7 @@ import { useForm, type FieldErrors } from "react-hook-form";
 import * as z from "zod/v4";
 
 export type useFormHookParams<
-  Schema extends z.ZodObject,
+  Schema extends z.ZodObject | z.ZodPipe<z.ZodObject>,
   Context = unknown,
 > = Parameters<
   typeof useForm<z.input<Schema>, Context, z.output<Schema>>
@@ -25,7 +25,10 @@ export type useFormHookParams<
   ) => void | Promise<void>;
 };
 
-export function useFormHook<Schema extends z.ZodObject, Context = unknown>({
+export function useFormHook<
+  Schema extends z.ZodObject | z.ZodPipe<z.ZodObject>,
+  Context = unknown,
+>({
   schema,
   onSubmit,
   onError,

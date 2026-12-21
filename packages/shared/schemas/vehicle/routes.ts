@@ -37,41 +37,34 @@ export const PostGarageMaintRoute = defineRouteSchema({
   }),
 });
 
+const isEmpty = (...value: Array<string | number | undefined>) =>
+  value.every((val) => ["", undefined, 0].includes(val));
 export const SearchVehicleRoute = defineRouteSchema({
   input: z
     .object({
-      vin: VINSchema.optional(),
-      year: VehicleYearSchema.optional(),
-      make: MakeModelSchema.optional(),
-      model: MakeModelSchema.optional(),
+      vin: VINSchema.or(z.literal("")).optional(),
+      year: VehicleYearSchema.or(z.literal("")).optional(),
+      make: MakeModelSchema.or(z.literal("")).optional(),
+      model: MakeModelSchema.or(z.literal("")).optional(),
     })
     .transform(({ vin, year, make, model }) => {
-      if (!!vin) {
+      if (!isEmpty(vin)) {
         return { vin };
       } else {
         return { year, make, model };
       }
     })
-    .refine(
-      ({ vin, year, make, model }) => {
-        return !!vin && !year && !make && !model;
-      },
-      {
-        error: "Must Provide Only VIN",
-        path: ["VIN"],
-      },
-    )
-    .refine(({ vin, year }) => !vin && !!year, {
+    .refine(({ vin, year }) => isEmpty(vin) && !isEmpty(year), {
       error: "Must Provide Vehicle Year",
       path: ["year"],
     })
-    .refine(({ vin, make }) => !vin && !!make, {
+    .refine(({ vin, make }) => isEmpty(vin) && !isEmpty(make), {
       error: "Must Provide Vehicle Year",
       path: ["make"],
     })
-    .refine(({ vin, model }) => !vin && !!model, {
+    .refine(({ vin, model }) => isEmpty(vin) && !isEmpty(model), {
       error: "Must Provide Vehicle Model",
       path: ["model"],
     }),
-  output: z.union([SpecsData, z.array(BaseVehicleData)]),
+  output: z.array(SpecsData),
 });

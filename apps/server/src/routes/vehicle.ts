@@ -6,11 +6,13 @@ import {
   GetGarageSpecsRoute,
   PostGarageMaintRoute,
   PostGarageRoute,
+  SearchVehicleRoute,
 } from "@repo/shared/schemas/vehicle/routes.ts";
+import { CarsXEYearMakeModelResponseSchema } from "@repo/shared/schemas/vehicles/carsxe.ts";
 import axios, { AxiosError } from "axios";
 import { Router } from "express";
 import { MongoError } from "mongodb";
-import { ZodError } from "zod/v4";
+import z, { ZodError } from "zod/v4";
 import { Garage, Maintenance, Vehicles } from "../database/app.ts";
 import { authCookie, authenticate } from "../middleware/authenticate.ts";
 
@@ -22,9 +24,13 @@ router
     const { email } = await authCookie(req, res);
 
     try {
-      return GetGarageRoute.output.parseAsync(
-        await Garage.find({ owner: email }).toArray(),
+      const garage = (await Garage.find({ owner: email }).toArray()).map(
+        ({ vin }) => vin,
       );
+      console.log({ garage });
+      return res
+        .status(200)
+        .json(await GetGarageRoute.output.parseAsync(garage));
     } catch (error: unknown) {
       if (error instanceof MongoError) {
         return res.status(503).send("Database Service Unavailable");
@@ -87,13 +93,18 @@ router.get(process.env.VITE_GARAGE_SPECS_ROUTE!, async (req, res) => {
   const { email } = await authCookie(req, res);
 
   try {
-    const specs = await Promise.all(
-      await Garage.find({ owner: email })
-        .map(async ({ vin }) => await Vehicles.findOne({ vin }))
-        .toArray(),
-    );
+    const vehicles = await Garage.find({ owner: email }).toArray();
+    const specs: z.infer<typeof GetGarageSpecsRoute.output> = [];
+    for (const vehicle of vehicles) {
+      const spec = await Vehicles.find({ vin: vehicle.vin }).toArray();
+      specs.push(...spec);
+    }
 
-    return res.send(200).json(GetGarageSpecsRoute.output.parseAsync(specs));
+    console.dir({ vehicles, specs });
+
+    return res
+      .status(200)
+      .json(await GetGarageSpecsRoute.output.parseAsync(specs));
   } catch (error: unknown) {
     if (error instanceof MongoError) {
       return res.status(503).send("Database Service Unavailable");
@@ -171,5 +182,50 @@ router
       }
     }
   });
+
+router.route(process.env.VITE_VEHICLE_SEARCH_ROUTE!).post(async (req, res) => {
+  try {
+    const search = await SearchVehicleRoute.input.parseAsync(req.body);
+
+    if ("vin" in search) {
+      const resp = await axios.get(`${process.env.CARS_XE_API_URL}/specs`, {
+        params: {
+          key: process.env.CARS_XE_API_KEY,
+          vin: search.vin,
+        },
+      });
+
+      return res
+        .status(200)
+        .json(await SearchVehicleRoute.output.parseAsync(resp.data));
+    } else {
+      const resp = await axios.get(`${process.env.CARS_XE_API_URL}/v1/ymm`, {
+        params: {
+          key: process.env.CARS_XE_API_KEY,
+          year: search.year,
+          make: search.make,
+          model: search.model,
+          allTrimOptions: 1,
+        },
+      });
+
+      return res.status(200).json(
+        await SearchVehicleRoute.output.parseAsync({
+          attributes: resp.data["trimOptions"],
+          record: {},
+          equipment: {},
+          colors: [],
+        }),
+      );
+    }
+  } catch (error: unknown) {
+    if (error instanceof AxiosError) {
+      res.status(500).send("CarsXE Server Failure");
+    } else if (error instanceof ZodError) {
+      res.status(406).send("Corrupted Vehicle Specification Data");
+    }
+    // console.error(error);
+  }
+});
 
 export default router;

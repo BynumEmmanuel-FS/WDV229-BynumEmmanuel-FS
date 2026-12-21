@@ -2,92 +2,69 @@ import { Button } from "#components/ui/button";
 import * as Card from "#components/ui/card";
 import * as Table from "#components/ui/table";
 import Form from "#customs/form/form.tsx";
-import { useFormHook } from "#customs/form/useFormHook.ts";
 import VehicleSpecTable from "#customs/tables/VehicleSpecTable.tsx";
 import server from "#utils/axios.ts";
-import { zodResolver } from "@hookform/resolvers/zod";
-import {
-  CarsXESpecsResponseSchema,
-  CarsXEYearMakeModelResponseSchema,
-} from "@repo/shared/schemas/vehicles/carsxe";
-import type { VehicleRecordSchema } from "@repo/shared/schemas/vehicles/data";
-import { VehicleSearchFormSchema } from "@repo/shared/schemas/vehicles/forms";
+import { useFormHook } from "#utils/useFormHook.ts";
+import { SearchVehicleRoute } from "@repo/shared/schemas/vehicle/routes";
+import { AxiosError } from "axios";
 import { cn } from "cn";
 import { useState } from "react";
+import { toast } from "sonner";
 import type z from "zod/v4";
 
 export default function SearchPage() {
-  const [vehicles, setVehicles] = useState<
-    z.infer<CarsXEYearMakeModelResponseSchema>["trimOptions"] | null
-  >(null);
-  const [vehicle, setVehicle] = useState<z.infer<VehicleRecordSchema> | null>(
-    null,
+  const [specs, setSpecs] = useState<z.infer<typeof SearchVehicleRoute.output>>(
+    [],
   );
 
   return (
     <div className={"flex flex-col items-center w-full h-full p-4 gap-4"}>
-      <VehicleSearchComponent
-        setVehicles={setVehicles}
-        setVehicle={setVehicle}
-      />
-      {vehicle && (
+      <VehicleSearchComponent setSpecs={setSpecs} />
+      {specs.length !== 0 && (
         <Card.Card className="w-full h-full overflow-x-hidden overflow-y-auto">
-          <VehicleSpecTable vehicle={vehicle} />
-        </Card.Card>
-      )}
-      {vehicles && (
-        <Card.Card className="w-full h-full overflow-x-hidden overflow-y-auto">
-          <VehicleTable vehicles={vehicles} />
+          {specs.length === 1 ? (
+            <VehicleSpecTable specs={specs[0]} />
+          ) : (
+            <VehicleTable specs={specs} />
+          )}
         </Card.Card>
       )}
     </div>
   );
 }
 
-type VehicleSearchComponentProperties = {
-  setVehicles: React.Dispatch<
-    React.SetStateAction<
-      z.infer<CarsXEYearMakeModelResponseSchema>["trimOptions"] | null
-    >
+interface SearchComponentProperties {
+  setSpecs: React.Dispatch<
+    React.SetStateAction<z.infer<typeof SearchVehicleRoute.output>>
   >;
-  setVehicle: React.Dispatch<
-    React.SetStateAction<z.infer<VehicleRecordSchema> | null>
-  >;
-};
+}
 
-function VehicleSearchComponent({
-  setVehicles,
-  setVehicle,
-}: VehicleSearchComponentProperties) {
-  const { form, ...rest } = useFormHook<
-    z.input<typeof VehicleSearchFormSchema>,
-    unknown,
-    z.output<typeof VehicleSearchFormSchema>
-  >({
-    resolver: zodResolver(VehicleSearchFormSchema),
+function VehicleSearchComponent({ setSpecs }: SearchComponentProperties) {
+  const { form, ...rest } = useFormHook({
+    schema: SearchVehicleRoute.input,
+    defaultValues: {
+      vin: "",
+      year: "",
+      make: "",
+      model: "",
+    },
     mode: "onSubmit",
     onSubmit: async (body) => {
       try {
-        const resp = await server.post(
-          import.meta.env.VITE_VEHICLE_SEARCH_API_ROUTE,
+        const response = await server.post(
+          import.meta.env.VITE_VEHICLE_SEARCH_ROUTE,
           body,
         );
-        if ("vin" in body) {
-          const data = await CarsXESpecsResponseSchema.parseAsync(resp.data);
-          setVehicles(null);
-          setVehicle({ vin: body.vin, ...data });
-        } else {
-          const data = await CarsXEYearMakeModelResponseSchema.parseAsync(
-            resp.data,
-          );
-          setVehicle(null);
-          setVehicles(data.trimOptions);
-        }
+
+        setSpecs(await SearchVehicleRoute.output.parseAsync(response.data));
       } catch (error: unknown) {
-        console.error(error);
+        if (error instanceof AxiosError) {
+          if (error.response?.data) toast.error(error.response.data);
+        }
       }
     },
-    onError: (error) => {
+    onError: (error, form) => {
+      console.dir(form.getValues());
       console.error(error);
     },
   });
@@ -197,21 +174,10 @@ function VehicleSearchComponent({
 }
 
 type VehicleTableProperties = {
-  vehicles: z.infer<CarsXEYearMakeModelResponseSchema>["trimOptions"];
+  specs: z.infer<typeof SearchVehicleRoute.output>;
 };
 
-const VehicleTable = ({ vehicles }: VehicleTableProperties) => {
-  const VehicleRow = ({ vehicle }: { vehicle: (typeof vehicles)[number] }) => {
-    return (
-      <Table.TableRow>
-        <Table.TableCell>{vehicle.year}</Table.TableCell>
-        <Table.TableCell>{vehicle.make}</Table.TableCell>
-        <Table.TableCell>{vehicle.model}</Table.TableCell>
-        <Table.TableCell>{vehicle.name}</Table.TableCell>
-      </Table.TableRow>
-    );
-  };
-
+const VehicleTable = ({ specs }: VehicleTableProperties) => {
   return (
     <Table.Table>
       <Table.TableHeader>
@@ -223,8 +189,13 @@ const VehicleTable = ({ vehicles }: VehicleTableProperties) => {
         </Table.TableRow>
       </Table.TableHeader>
       <Table.TableBody>
-        {vehicles.map((vehicle) => (
-          <VehicleRow key={vehicle.trim} vehicle={vehicle} />
+        {specs.map((spec) => (
+          <Table.TableRow>
+            <Table.TableCell>{spec.attributes.year}</Table.TableCell>
+            <Table.TableCell>{spec.attributes.make}</Table.TableCell>
+            <Table.TableCell>{spec.attributes.model}</Table.TableCell>
+            <Table.TableCell>{spec.attributes.trim}</Table.TableCell>
+          </Table.TableRow>
         ))}
       </Table.TableBody>
     </Table.Table>

@@ -1,6 +1,7 @@
 import { titleCase } from "title-case";
 import * as z from "zod/v4";
 import { UserSchema } from "../auth/data.ts";
+import { SpecsData } from "./carsxe.ts";
 
 export const VINSchema = z
   .string("VIN must be alpha-numeric")
@@ -25,6 +26,10 @@ export const BaseVehicleData = z.object({
 
 export const GarageVehicleData = z.object({
   owner: UserSchema.shape.email,
+  vin: VINSchema,
+});
+
+export const GarageSpecsData = SpecsData.extend({
   vin: VINSchema,
 });
 

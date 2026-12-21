@@ -34,18 +34,14 @@ export async function authCookie(
   req: Request,
   res: Response,
 ): Promise<z.infer<typeof AuthCookieSchema>> {
-  if (!("user" in req)) {
+  console.log("Authenticating Auth Cookie");
+  const cookie = req.cookies[process.env.AUTH_COOKIE_KEY!];
+
+  if (!cookie || !cookie.email) {
     res.status(401).send("User Not Authenticated");
-    throw new Error("User Not Authenticated");
   }
 
-  try {
-    return AuthCookieSchema.parseAsync(req.user);
-  } catch {
-    res.clearCookie(process.env.AUTH_COOKIE_KEY!);
-    res.status(401).send("User Not Authenticated");
-    throw new Error("User Not Authenticated");
-  }
+  return AuthCookieSchema.parseAsync(cookie);
 }
 
 export async function getUser(req: Request, res: Response): Promise<string> {

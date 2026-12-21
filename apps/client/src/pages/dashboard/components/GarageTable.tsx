@@ -24,7 +24,7 @@ export default function GarageTable() {
           specs.length !== 0 && "overflow-auto",
         )}
       >
-        <Table.Table className="w-full h-full">
+        <Table.Table className={cn("w-full", specs.length === 0 && "h-full")}>
           <Table.TableHeader className="bg-slate-200 **:font-black">
             <Table.TableRow>
               <Table.TableHead className="w-7/24">VIN</Table.TableHead>
@@ -62,7 +62,7 @@ export default function GarageTable() {
               </Table.TableRow>
             ) : (
               specs.map((spec) => (
-                <Table.TableRow>
+                <Table.TableRow key={spec.vin}>
                   <Table.TableCell>{spec.vin}</Table.TableCell>
                   <Table.TableCell>{spec.attributes.year}</Table.TableCell>
                   <Table.TableCell>{spec.attributes.make}</Table.TableCell>

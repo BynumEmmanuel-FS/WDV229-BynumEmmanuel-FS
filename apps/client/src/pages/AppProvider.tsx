@@ -1,6 +1,5 @@
 import { AppRoutes } from "#utils/app-routes.ts";
 import server from "#utils/axios.ts";
-import { ProfileSchema } from "@repo/shared/schemas/authentication";
 import { VehicleRecordSchema } from "@repo/shared/schemas/vehicles/data";
 import { VehicleMaintenanceFormSchema } from "@repo/shared/schemas/vehicles/forms";
 import { AxiosError } from "axios";
@@ -8,6 +7,7 @@ import { useEffect, useState } from "react";
 import { useLocation, useNavigate } from "react-router";
 import * as z from "zod/v4";
 import { AppContext, type AppContextValues } from "./app-context";
+import { GetAuthRoute } from "@repo/shared/schemas/auth/routes";
 
 export type AppProviderProperties = {
   children?: React.ReactNode;
@@ -25,13 +25,16 @@ export default function AppProvider({ children }: AppProviderProperties) {
   >([]);
 
   useEffect(() => {
+    const controller = new AbortController();
+
     const authenticate = async () => {
       console.log("Authenticating...");
       try {
         const resp = await server.get(
-          import.meta.env.VITE_AUTHENTICATION_API_ROUTE,
+          import.meta.env.VITE_AUTHENTICATION_ROUTE,
+          { signal: controller.signal },
         );
-        const parsed = await ProfileSchema.parseAsync(resp.data);
+        const parsed = await GetAuthRoute.output.parseAsync(resp.data);
         setUser(parsed);
       } catch {
         // pass

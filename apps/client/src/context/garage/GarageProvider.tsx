@@ -26,8 +26,6 @@ export default function GarageProvider({ children }: GarageProviderProperties) {
   >([]);
 
   useEffect(() => {
-    const controller = new AbortController();
-
     const getGarage = async () => {
       if (!user) {
         setGarage([]);
@@ -37,27 +35,25 @@ export default function GarageProvider({ children }: GarageProviderProperties) {
       try {
         const response = await server.get(
           import.meta.env.VITE_GARAGE_VEHICLE_ROUTE,
-          { signal: controller.signal },
         );
+
         setGarage(await GetGarageRoute.output.parseAsync(response.data));
       } catch (error: unknown) {
+        console.dir(error);
         if (error instanceof AxiosError) {
+          if (error.status === 304) {
+            console.dir(error);
+          }
           if (error.response?.data) toast.error(error.response.data);
         }
       }
     };
 
     getGarage();
-
-    return () => {
-      controller.abort();
-    };
   }, [user]);
 
   useEffect(() => {
-    const controller = new AbortController();
-
-    async function refreshVehicles() {
+    async function refreshSpecs() {
       if (garage.length === 0) {
         setSpecs([]);
         return;
@@ -66,13 +62,17 @@ export default function GarageProvider({ children }: GarageProviderProperties) {
       try {
         const response = await server.get(
           import.meta.env.VITE_GARAGE_SPECS_ROUTE,
-          { signal: controller.signal },
         );
+
         setSpecs(await GetGarageSpecsRoute.output.parseAsync(response.data));
       } catch (error: unknown) {
+        console.dir(error);
         if (error instanceof z.ZodError) {
           console.dir(parseErrors(error));
-        } else if (error instanceof AxiosError && !!user) {
+        } else if (error instanceof AxiosError) {
+          if (error.status === 304) {
+            console.dir(error);
+          }
           if (error.response?.data) toast.error(error.response.data);
         }
       }
@@ -87,28 +87,35 @@ export default function GarageProvider({ children }: GarageProviderProperties) {
       try {
         const response = await server.get(
           import.meta.env.VITE_GARAGE_MAINT_ROUTE,
-          { signal: controller.signal },
         );
         setMaintenance(
           await GetGarageMaintRoute.output.parseAsync(response.data),
         );
       } catch (error: unknown) {
+        console.dir(error);
         if (error instanceof z.ZodError) {
           console.dir(parseErrors(error));
-        } else if (error instanceof AxiosError && !!user) {
+        } else if (error instanceof AxiosError) {
+          if (error.status === 304) {
+            console.dir(error);
+          }
           if (error.response?.data) toast.error(error.response.data);
         }
       }
     }
 
-    refreshVehicles();
+    refreshSpecs();
     refreshMaintenance();
-
-    return () => {
-      controller.abort();
-    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [garage]);
+
+  // useEffect(() => {
+  //   console.dir({
+  //     garage,
+  //     specs,
+  //     maintenance,
+  //   });
+  // }, [garage]);
 
   return (
     <GarageContext.Provider

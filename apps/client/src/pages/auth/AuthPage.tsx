@@ -25,7 +25,6 @@ export default function AuthPage() {
       e?.preventDefault();
 
       try {
-        console.log(data);
         const response = await server.put(
           import.meta.env.VITE_AUTH_ROUTE,
           data,

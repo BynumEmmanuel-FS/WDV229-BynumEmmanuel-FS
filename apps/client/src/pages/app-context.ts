@@ -1,13 +1,13 @@
-import type { ProfileSchema } from "@repo/shared/schemas/authentication";
+import type { GetAuthRoute } from "@repo/shared/schemas/auth/routes";
 import type { VehicleRecordSchema } from "@repo/shared/schemas/vehicles/data";
 import type { VehicleMaintenanceFormSchema } from "@repo/shared/schemas/vehicles/forms";
 import { createContext, useContext } from "react";
 import * as z from "zod/v4";
 
 export type AppContextValues = {
-  user?: z.infer<ProfileSchema>;
+  user?: z.infer<typeof GetAuthRoute.output>;
   setUser: React.Dispatch<
-    React.SetStateAction<z.infer<ProfileSchema> | undefined>
+    React.SetStateAction<z.infer<typeof GetAuthRoute.output> | undefined>
   >;
   logout: () => Promise<void>;
   vehicles: Array<z.infer<VehicleRecordSchema>>;
