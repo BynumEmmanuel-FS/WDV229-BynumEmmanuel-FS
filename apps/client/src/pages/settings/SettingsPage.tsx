@@ -52,11 +52,7 @@ function ChangeUsernameForm() {
         console.log(resp);
       } catch (error: unknown) {
         if (error instanceof AxiosError) {
-          console.log({
-            status: error.status,
-            message: error.message,
-            error: error,
-          });
+          if (error.response?.data) toast.error(error.response.data);
         }
       }
     },

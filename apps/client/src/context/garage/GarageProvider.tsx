@@ -1,5 +1,4 @@
 import server from "#utils/axios.ts";
-import { parseErrors } from "@repo/shared/schemas/utils/error-parser";
 import {
   GetGarageMaintRoute,
   GetGarageRoute,
@@ -8,7 +7,6 @@ import {
 import { AxiosError } from "axios";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
-import * as z from "zod/v4";
 import { useAppContext } from "../app/app-context";
 import { GarageContext, type GarageContextValues } from "./garage-context";
 
@@ -39,11 +37,7 @@ export default function GarageProvider({ children }: GarageProviderProperties) {
 
         setGarage(await GetGarageRoute.output.parseAsync(response.data));
       } catch (error: unknown) {
-        console.dir(error);
         if (error instanceof AxiosError) {
-          if (error.status === 304) {
-            console.dir(error);
-          }
           if (error.response?.data) toast.error(error.response.data);
         }
       }
@@ -66,14 +60,8 @@ export default function GarageProvider({ children }: GarageProviderProperties) {
 
         setSpecs(await GetGarageSpecsRoute.output.parseAsync(response.data));
       } catch (error: unknown) {
-        console.dir(error);
-        if (error instanceof z.ZodError) {
-          console.dir(parseErrors(error));
-        } else if (error instanceof AxiosError) {
-          if (error.status === 304) {
-            console.dir(error);
-          }
-          if (error.response?.data) toast.error(error.response.data);
+        if (error instanceof AxiosError) {
+          if (error.response?.data && user) toast.error(error.response.data);
         }
       }
     }
@@ -92,14 +80,8 @@ export default function GarageProvider({ children }: GarageProviderProperties) {
           await GetGarageMaintRoute.output.parseAsync(response.data),
         );
       } catch (error: unknown) {
-        console.dir(error);
-        if (error instanceof z.ZodError) {
-          console.dir(parseErrors(error));
-        } else if (error instanceof AxiosError) {
-          if (error.status === 304) {
-            console.dir(error);
-          }
-          if (error.response?.data) toast.error(error.response.data);
+        if (error instanceof AxiosError) {
+          if (error.response?.data && user) toast.error(error.response.data);
         }
       }
     }
@@ -108,14 +90,6 @@ export default function GarageProvider({ children }: GarageProviderProperties) {
     refreshMaintenance();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [garage]);
-
-  // useEffect(() => {
-  //   console.dir({
-  //     garage,
-  //     specs,
-  //     maintenance,
-  //   });
-  // }, [garage]);
 
   return (
     <GarageContext.Provider

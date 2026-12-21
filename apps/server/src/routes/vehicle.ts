@@ -1,4 +1,3 @@
-import { parseErrors } from "@repo/shared/schemas/utils/error-parser.ts";
 import { SpecsData } from "@repo/shared/schemas/vehicle/carsxe.ts";
 import {
   GetGarageMaintRoute,
@@ -8,7 +7,6 @@ import {
   PostGarageRoute,
   SearchVehicleRoute,
 } from "@repo/shared/schemas/vehicle/routes.ts";
-import { CarsXEYearMakeModelResponseSchema } from "@repo/shared/schemas/vehicles/carsxe.ts";
 import axios, { AxiosError } from "axios";
 import { Router } from "express";
 import { MongoError } from "mongodb";
@@ -27,7 +25,7 @@ router
       const garage = (await Garage.find({ owner: email }).toArray()).map(
         ({ vin }) => vin,
       );
-      console.log({ garage });
+
       return res
         .status(200)
         .json(await GetGarageRoute.output.parseAsync(garage));
@@ -233,7 +231,6 @@ router.route(process.env.VITE_VEHICLE_SEARCH_ROUTE!).post(async (req, res) => {
     } else if (error instanceof ZodError) {
       res.status(406).send("Corrupted Vehicle Specification Data");
     }
-    // console.error(error);
   }
 });
 

@@ -30,6 +30,7 @@ export default function DetailsLayout() {
         navigate(AppRoutes.DETAILS_LAYOUT);
       }
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [location.pathname, vin]);
 
   if (!vin) navigate(AppRoutes.DETAILS_LAYOUT);

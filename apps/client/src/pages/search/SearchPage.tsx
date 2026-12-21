@@ -40,7 +40,7 @@ interface SearchComponentProperties {
 }
 
 function VehicleSearchComponent({ setSpecs }: SearchComponentProperties) {
-  const { form, ...rest } = useFormHook({
+  const form = useFormHook({
     schema: SearchVehicleRoute.input,
     defaultValues: {
       vin: "",
@@ -63,10 +63,6 @@ function VehicleSearchComponent({ setSpecs }: SearchComponentProperties) {
         }
       }
     },
-    onError: (error, form) => {
-      console.dir(form.getValues());
-      console.error(error);
-    },
   });
 
   const [focused, setFocused] = useState<"vin" | "specs" | null>(null);
@@ -81,8 +77,7 @@ function VehicleSearchComponent({ setSpecs }: SearchComponentProperties) {
       </Card.CardHeader>
       <Card.CardContent>
         <Form
-          form={form}
-          {...rest}
+          {...form}
           className={
             "grid grid-cols-10 grid-rows-2 justify-items-center items-center gap-2"
           }
@@ -93,7 +88,7 @@ function VehicleSearchComponent({ setSpecs }: SearchComponentProperties) {
             label="VIN"
             disabled={focused === "specs"}
             onChange={() => {
-              const values = form.getValues();
+              const values = form.form.getValues();
               setFocused("vin" in values && values.vin ? "vin" : null);
             }}
             className={"col-span-7"}
@@ -102,7 +97,7 @@ function VehicleSearchComponent({ setSpecs }: SearchComponentProperties) {
             type="submit"
             className={cn(
               "w-full col-span-3",
-              "vin" in form.formState.errors ? "self-center" : "self-end",
+              "vin" in form.form.formState.errors ? "self-center" : "self-end",
             )}
           >
             Search
@@ -116,7 +111,7 @@ function VehicleSearchComponent({ setSpecs }: SearchComponentProperties) {
             label="Year"
             disabled={focused === "vin"}
             onChange={() => {
-              const values = form.getValues();
+              const values = form.form.getValues();
               if (
                 ("year" in values && values.year) ||
                 ("make" in values && values.make) ||
@@ -135,7 +130,7 @@ function VehicleSearchComponent({ setSpecs }: SearchComponentProperties) {
             label="Make"
             disabled={focused === "vin"}
             onChange={() => {
-              const values = form.getValues();
+              const values = form.form.getValues();
               if (
                 ("year" in values && values.year) ||
                 ("make" in values && values.make) ||
@@ -154,7 +149,7 @@ function VehicleSearchComponent({ setSpecs }: SearchComponentProperties) {
             label="Model"
             disabled={focused === "vin"}
             onChange={() => {
-              const values = form.getValues();
+              const values = form.form.getValues();
               if (
                 ("year" in values && values.year) ||
                 ("make" in values && values.make) ||
