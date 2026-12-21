@@ -190,29 +190,37 @@ The Dashboard retrieves persistent data to display the user's garage vehicles an
 
 ### Milestone 4
 
-⚙️ Overview - Write overview here.
-<br>
-🌵 Challenges - Write challenges here.
-<br>
-🏆 Accomplishments - Write Accomplishments here.
-<br>
-🔮 Next Steps - Write your next steps here.
+⚙️ Overview - During the final milestone, I primarily focused on refining the existing functionality of MyGarage. I refactored most of the server-side functionality, revised schema validation, and addressed several issues with my custom form hook. I also made improvements to the user experience by adding empty states to tables with instructions and relevant links, as well as providing hints for certain form inputs.
 
-<br>
+🌵 Challenges - Time management continued to be my biggest challenge throughout this project. I was unable to dedicate enough time to complete all of the functionality I originally intended to implement or record the required project overview video. These time constraints also resulted in a late submission. Maintenance scheduling remains unimplemented, and users are currently unable to remove data they have submitted. Although I made improvements to the existing functionality, the application is not as complete as I would have liked.
+
+🏆 Accomplishments - Although I am not entirely satisfied with the amount of progress I made during this milestone, I was able to refactor much of the backend, improve schema validation, and resolve issues with my reusable form hook. I also gained additional experience developing a full-stack application while maintaining type safety and runtime validation across multiple technologies. This project helped me better understand the importance of establishing a maintainable application structure early in development.
+
+🔮 Next Steps - Now that the course is over, I would like to revisit MyGarage as a personal project. Rather than continuing with the current implementation, I would prefer to rebuild the application using SvelteKit and TypeScript. Without the time constraints of the course, I would be able to dedicate more time to planning the application architecture, implementing all of the intended functionality, and refining the overall user experience.
 
 Please discuss the following:
 
 #### Changes
 
-- Discuss any changes or updates that you have made to your site since Milestone #3.
+Since Milestone 3, I have made several changes to improve the maintainability, reliability, and usability of the application.
+
+- Refactored most of the server-side functionality to improve code organization and maintainability.
+- Revised schema validation throughout the application.
+- Addressed issues with the custom useFormHook implementation.
+- Added empty states to tables that provide users with instructions and links to relevant pages.
+- Added hints to certain form inputs to provide additional guidance.
+
+Although the existing functionality has been refined, maintenance scheduling and the ability to remove submitted data remain unimplemented. These are features I would like to address when revisiting the application in the future.
 
 #### Styling
 
-- Discuss the process you used to style your page.
+I continued using shadcn/ui to maintain a consistent appearance throughout the application. My approach to styling primarily focused on usability and consistency rather than visual complexity.
+
+During the final milestone, I placed additional emphasis on providing users with guidance when interacting with the application. Rather than displaying empty tables without context, I implemented empty states that explain why no data is being displayed and provide links or instructions to help users proceed. I also added hints to certain form inputs to better communicate what information is expected.
 
 #### Link To Overview Video
 
-- Once it is created, put the link to your overview video of your site here.
+Due to time constraints, I was unable to record and submit the project overview video.
 
 <br>
 <br>
