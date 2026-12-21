@@ -30,3 +30,17 @@ export const RegisterRoute = defineRouteSchema({
 export const GetAuthRoute = defineRouteSchema({
   output: ProfileSchema,
 });
+
+export const PostAuthRoute = defineRouteSchema({
+  input: z
+    .object({
+      confirmPassword: z.coerce.string(),
+    })
+    .extend(ProfileSchema.shape)
+    .extend(UserSchema.shape)
+    .refine(({ password, confirmPassword }) => confirmPassword === password, {
+      error: "Password does not match",
+      path: ["confirmPassword"],
+    }),
+  output: z.string().nonempty(),
+});

@@ -20,7 +20,7 @@ import {
 const router = Router();
 
 router
-  .route(process.env.VITE_AUTH_API_ROUTE!)
+  .route(process.env.VITE_AUTH_ROUTE!)
   .get(authenticate, async (req, res) => {
     const { email } = await authCookie(req, res);
 
@@ -94,7 +94,7 @@ router
       if (error instanceof MongoError) {
         return res.status(503).send("Database Service Unavailable");
       } else if (error instanceof ZodError) {
-        return res.status(422).json(parseErrors(error));
+        return res.status(422).send("Invalid Registration Data");
       }
     }
   })
@@ -122,6 +122,7 @@ router
           .status(404)
           .send("User Data Corrupted; Please Register Again");
       }
+      console.dir(profile);
 
       createCookie(res, { email: user.email });
       return res.status(201).json({

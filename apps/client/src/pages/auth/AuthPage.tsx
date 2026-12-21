@@ -25,22 +25,23 @@ export default function AuthPage() {
       e?.preventDefault();
 
       try {
+        console.log(data);
         const response = await server.put(
           import.meta.env.VITE_AUTH_ROUTE,
           data,
         );
-        if (response.status === 201) {
-          const { message, user } = await AuthRoute.output.parseAsync(
-            response.data,
-          );
-          setUser(user);
-          toast.success(message);
-          form.reset();
-          navigate(AppRoutes.DASHBOARD);
-        }
+        const { message, user } = await AuthRoute.output.parseAsync(
+          response.data,
+        );
+        setUser(user);
+        toast.success(message);
+        form.reset();
+        navigate(AppRoutes.DASHBOARD);
       } catch (error: unknown) {
         if (error instanceof AxiosError) {
           if (error.response?.data) toast.error(error.response.data);
+        } else {
+          console.dir(error);
         }
       }
     },

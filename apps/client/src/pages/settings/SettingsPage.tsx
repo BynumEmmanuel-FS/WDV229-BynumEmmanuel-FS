@@ -1,16 +1,18 @@
 import * as Accordian from "#components/ui/accordion";
 import { Button } from "#components/ui/button";
 import Form from "#customs/form/form.tsx";
-import { useFormHook } from "#customs/form/useFormHook.ts";
 import server from "#utils/axios.ts";
-import { zodResolver } from "@hookform/resolvers/zod";
+import { useFormHook } from "#utils/useFormHook.ts";
 import {
   ChangePasswordFormSchema,
   ChangeUsernameFormSchema,
   ProfileSchema,
 } from "@repo/shared/schemas/authentication";
-import { AddVehicleFormSchema } from "@repo/shared/schemas/vehicles/forms";
+import { PostGarageRoute } from "@repo/shared/schemas/vehicle/routes";
 import { AxiosError } from "axios";
+import { toast } from "sonner";
+import { useAppContext } from "../../context/app/app-context";
+import { useGarageContext } from "../../context/garage/garage-context";
 
 export default function SettingsPage() {
   return (
@@ -40,7 +42,7 @@ export default function SettingsPage() {
 
 function ChangeUsernameForm() {
   const form = useFormHook({
-    resolver: zodResolver(ChangeUsernameFormSchema),
+    schema: ChangeUsernameFormSchema,
     onSubmit: async (data) => {
       try {
         const resp = await server.put(
@@ -80,7 +82,7 @@ function ChangeUsernameForm() {
 
 function ChangePasswordForm() {
   const form = useFormHook({
-    resolver: zodResolver(ChangePasswordFormSchema),
+    schema: ChangePasswordFormSchema,
     onSubmit: async (data) => {
       console.log(data);
     },
@@ -101,8 +103,11 @@ function ChangePasswordForm() {
 }
 
 function ChangeProfileForm() {
+  const { user } = useAppContext();
+
   const form = useFormHook({
-    resolver: zodResolver(ProfileSchema),
+    schema: ProfileSchema,
+    defaultValues: user,
     onSubmit: async (data) => {
       console.log(data);
     },
@@ -145,26 +150,28 @@ function ChangeProfileForm() {
 }
 
 function AddVehicleForm() {
+  const { setGarage } = useGarageContext();
+
   const form = useFormHook({
-    resolver: zodResolver(AddVehicleFormSchema),
+    schema: PostGarageRoute.input,
     defaultValues: {
       vin: "",
     },
-    onSubmit: async (data, e) => {
+    onSubmit: async (data, form) => {
       try {
-        const resp = await server.post(
-          import.meta.env.VITE_VEHICLE_SETTING_API_ROUTE,
+        const response = await server.post(
+          import.meta.env.VITE_GARAGE_VEHICLE_ROUTE,
           data,
         );
-        console.log(resp.data);
-        e?.target.reset();
+        const { message, garage } = await PostGarageRoute.output.parseAsync(
+          response.data,
+        );
+        toast.success(message);
+        setGarage(garage);
+        form.reset();
       } catch (error: unknown) {
         if (error instanceof AxiosError) {
-          console.log({
-            status: error.status,
-            message: error.message,
-            error: error.toJSON(),
-          });
+          if (error.response?.data) toast.error(error.response.data);
         }
       }
     },
@@ -176,7 +183,13 @@ function AddVehicleForm() {
         {...form}
         className="flex justify-center items-end px-2 gap-2 w-full max-w-150"
       >
-        <Form.Input id="vehicle-add" name="vin" label="VIN" className="w-2/3" />
+        <Form.Input
+          id="vehicle-add"
+          name="vin"
+          label="VIN"
+          className="w-2/3"
+          required
+        />
         <Button type="submit" className="w-1/3">
           Submit
         </Button>

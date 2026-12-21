@@ -25,8 +25,8 @@ export const ProfileSchema = z.object({
     .string()
     .trim()
     .regex(/[0-9]{10}/, "Invalid phone number")
-    .optional()
-    .or(z.literal("").transform((val) => undefined)),
+    .transform((val) => (val === "" ? undefined : val))
+    .nullish(),
 });
 
 export const AuthCookieSchema = z.object({
