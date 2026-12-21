@@ -9,14 +9,30 @@ import { useNavigate } from "react-router";
 import { useGarageContext } from "../../../context/garage/garage-context";
 import DashboardTable from "./DashboardTable";
 
-export default function MaintenanceTable() {
-  const { maintenance } = useGarageContext();
+export interface MaintTableProperties {
+  className?: string;
+  vin?: string;
+}
+
+export default function MaintenanceTable({
+  className,
+  vin,
+}: MaintTableProperties) {
+  const garage = useGarageContext();
   const navigate = useNavigate();
+
+  const maintenance = garage.maintenance.filter((maint) =>
+    vin ? maint.vin === vin : true,
+  );
 
   return (
     <DashboardTable
       title="Garage Vehicles"
-      className={cn("w-full h-full", maintenance.length === 0 && "min-h-75")}
+      className={cn(
+        "w-full h-full",
+        maintenance.length === 0 && "min-h-75",
+        className,
+      )}
     >
       <Card.Card
         className={cn(

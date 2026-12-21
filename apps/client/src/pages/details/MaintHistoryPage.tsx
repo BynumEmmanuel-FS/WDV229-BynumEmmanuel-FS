@@ -1,38 +1,17 @@
 import { Button } from "#components/ui/button";
 import * as Card from "#components/ui/card";
 import Form from "#customs/form/form.tsx";
-import { useFormHook } from "#customs/form/useFormHook.ts";
-import MaintHistoryTable from "#customs/tables/MaintHistoryTable.tsx";
 import server from "#utils/axios.ts";
-import { zodResolver } from "@hookform/resolvers/zod";
-import { VehicleMaintenanceFormSchema } from "@repo/shared/schemas/vehicles/forms";
-import { useEffect } from "react";
-import { useAppContext } from "../app-context.ts";
+import MaintenanceTable from "../dashboard/components/MaintenanceTable.tsx";
+import { useParams } from "react-router";
+import { useFormHook } from "#utils/useFormHook.ts";
+import { PostGarageMaintRoute } from "@repo/shared/schemas/vehicle/routes.ts";
+import { useGarageContext } from "../../context/garage/garage-context.ts";
+import { toast } from "sonner";
+import { AxiosError } from "axios";
 
 export default function MaintHistoryPage() {
-  const { selectedVehicle, maintHistory, setMaintHistory } = useAppContext();
-
-  useEffect(() => {
-    const getHistory = async () => {
-      if (!selectedVehicle) {
-        setMaintHistory([]);
-        return;
-      }
-
-      try {
-        const resp = await server.get(
-          `${import.meta.env.VITE_MAINT_HISTORY_API_ROUTE}?vin=${selectedVehicle}`,
-        );
-        console.log(resp.data);
-        setMaintHistory(resp.data ?? []);
-      } catch (error: unknown) {
-        console.error(error);
-      }
-    };
-
-    getHistory();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [selectedVehicle]);
+  const { vin } = useParams();
 
   return (
     <section
@@ -40,36 +19,37 @@ export default function MaintHistoryPage() {
       className="flex flex-col justify-start items-center size-full p-4 gap-4 overflow-x-hidden overflow-y-auto"
     >
       <AddMaintenanceForm />
-      <MaintHistoryTable history={maintHistory} />
+      <MaintenanceTable className="h-full" vin={vin} />
     </section>
   );
 }
 
 function AddMaintenanceForm() {
-  const { selectedVehicle, setMaintHistory } = useAppContext();
+  const { vin } = useParams();
+  const { setMaintenance } = useGarageContext();
 
   const form = useFormHook({
-    resolver: zodResolver(VehicleMaintenanceFormSchema) as never,
+    schema: PostGarageMaintRoute.input,
     defaultValues: {
-      vin: selectedVehicle!,
-      date: new Date(),
+      vin,
       title: "",
     },
     onSubmit: async (data, form) => {
       try {
-        const resp = await server.post(
+        const response = await server.post(
           import.meta.env.VITE_MAINT_HISTORY_API_ROUTE,
           data,
         );
-        setMaintHistory(resp.data ?? []);
-        console.log(resp);
+        const { message, maintenance } =
+          await PostGarageMaintRoute.output.parseAsync(response.data);
+        toast.success(message);
+        setMaintenance(maintenance);
         form.reset();
       } catch (error: unknown) {
-        console.error(error);
+        if (error instanceof AxiosError) {
+          if (error.response?.data) toast.error(error.response.data);
+        }
       }
-    },
-    onError: (error) => {
-      console.error(error);
     },
   });
 
@@ -94,6 +74,7 @@ function AddMaintenanceForm() {
             name="date"
             label="Date"
             type="datetime-local"
+            required
           />
           <Form.Input
             id="maint-mileage"
@@ -107,6 +88,7 @@ function AddMaintenanceForm() {
             name="title"
             label="Title"
             className="col-span-2 lg:col-span-1"
+            required
           />
           <Form.TextArea
             id="maint-desc"

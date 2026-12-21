@@ -187,6 +187,7 @@ function AddVehicleForm() {
           id="vehicle-add"
           name="vin"
           label="VIN"
+          desc="Must be authentic, non-dummy VIN"
           className="w-2/3"
           required
         />
