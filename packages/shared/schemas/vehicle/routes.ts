@@ -13,12 +13,28 @@ export const GetGarageRoute = defineRouteSchema({
   output: z.array(VINSchema),
 });
 
+export const PostGarageRoute = defineRouteSchema({
+  input: z.object({ vin: VINSchema }),
+  output: z.object({
+    message: z.string().nonempty(),
+    garage: GetGarageRoute.output,
+  }),
+});
+
 export const GetGarageSpecsRoute = defineRouteSchema({
   output: z.array(SpecsData.extend({ vin: VINSchema })),
 });
 
 export const GetGarageMaintRoute = defineRouteSchema({
   output: z.array(GarageMaintData),
+});
+
+export const PostGarageMaintRoute = defineRouteSchema({
+  input: GarageMaintData,
+  output: z.object({
+    message: z.string().nonempty(),
+    maintenance: GetGarageMaintRoute.output,
+  }),
 });
 
 export const SearchVehicleRoute = defineRouteSchema({
@@ -58,12 +74,4 @@ export const SearchVehicleRoute = defineRouteSchema({
       path: ["model"],
     }),
   output: z.union([SpecsData, z.array(BaseVehicleData)]),
-});
-
-export const AddVehicleRoute = defineRouteSchema({
-  input: z.object({ vin: VINSchema }),
-  output: z.object({
-    message: z.string().nonempty(),
-    garage: GetGarageRoute.output,
-  }),
 });
